@@ -738,6 +738,9 @@
       // Hide Correct/Wrong buttons after check
       const actionsEl = document.getElementById(`quiz-actions-${idx}`);
       if (actionsEl) actionsEl.classList.add('hidden');
+      // Hide type answer box and check button after check
+      const typeBox = document.getElementById(`quiz-type-box-${idx}`);
+      if (typeBox) typeBox.classList.add('hidden');
       const ansEl = document.getElementById(`quiz-ans-${idx}`);
       if (ansEl) ansEl.classList.remove('hidden');
     }
