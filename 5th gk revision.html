@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -72,7 +72,7 @@
           🔊
         </button>
         <button id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition">
-          🌙
+          ☀️
         </button>
       </div>
     </div>
@@ -219,13 +219,13 @@
 
       <div id="match-status" class="hidden p-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 font-bold text-center"></div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column A</h4>
+      <div class="flex sm:grid sm:grid-cols-2 gap-4 overflow-x-auto sm:overflow-x-visible snap-x snap-mandatory pb-2">
+        <div class="w-full shrink-0 sm:shrink snap-start space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column A <span class="sm:hidden font-normal normal-case text-slate-400">(swipe left for Column B →)</span></h4>
           <div id="match-left" class="space-y-2"></div>
         </div>
-        <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column B</h4>
+        <div class="w-full shrink-0 sm:shrink snap-start space-y-2 min-w-0">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column B <span class="sm:hidden font-normal normal-case text-slate-400">(← swipe right for Column A)</span></h4>
           <div id="match-right" class="space-y-2"></div>
         </div>
       </div>
@@ -290,7 +290,7 @@
       { id: 2, cat: 'fillups', q: 'Naval training centre INS Mandovi is in ____.', a: 'Goa' },
       { id: 3, cat: 'fillups', q: 'A ____ is a place with scanty water and typically covered with sand.', a: 'Desert' },
       { id: 4, cat: 'fillups', q: '____ is a house made of ice blocks.', a: 'Igloo' },
-      { id: 5, cat: 'fillups', q: 'A ____ is a body of water with land around it.', a: 'Lake' },
+      { id: 5, cat: 'fillups', q: 'A lake is a body of ____ with land around it.', a: 'Water' },
       { id: 6, cat: 'fillups', q: 'A ____ is a fire generating from earth with molten mass called lava.', a: 'Volcano' },
       { id: 7, cat: 'fillups', q: 'Indian Military Academy is situated in ____.', a: 'Dehradun' },
       { id: 8, cat: 'fillups', q: '"I will not give an inch of Jhansi to Firangis" — ____.', a: 'Jhansi Ki Rani' },
@@ -878,7 +878,27 @@
 
     function nextFlashcard() {
       fcIndex = (fcIndex + 1) % fcItems.length;
-      fcFlipped = false;
+      if (fcFlipped) {
+        fcFlipped = false;
+        const inner = document.getElementById('flashcard-inner');
+        inner.style.transition = 'none';
+        inner.classList.remove('rotate-y-180');
+        void inner.offsetWidth; // Force reflow so flip resets instantly
+        inner.style.transition = '';
+      }
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcItems.length) % fcItems.length;
+      if (fcFlipped) {
+        fcFlipped = false;
+        const inner = document.getElementById('flashcard-inner');
+        inner.style.transition = 'none';
+        inner.classList.remove('rotate-y-180');
+        void inner.offsetWidth; // Force reflow so flip resets instantly
+        inner.style.transition = '';
+      }
       renderFlashcard();
     }
 
@@ -1005,7 +1025,10 @@
     // ==================== 8. INIT ====================
     window.addEventListener('DOMContentLoaded', () => {
       try {
-        if (localStorage.getItem('gk_theme') === 'dark') {
+        if (localStorage.getItem('gk_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.getElementById('themeToggle').textContent = '🌙';
+        } else {
           document.documentElement.classList.add('dark');
           document.getElementById('themeToggle').textContent = '☀️';
         }
