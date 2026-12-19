@@ -98,7 +98,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">GK Revision Hub</h1>
-          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">96 Questions &bull; 8 Topics</p>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">126 Questions &bull; 9 Topics</p>
         </div>
       </div>
 
@@ -129,7 +129,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="min-w-0">
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome back!</h2>
-            <p class="text-indigo-100 text-xs sm:text-sm mt-1 leading-relaxed">Practice all 96 handwritten notebook revision questions interactively.</p>
+            <p class="text-indigo-100 text-xs sm:text-sm mt-1 leading-relaxed">Practice all 126 handwritten notebook revision questions interactively.</p>
           </div>
           <button onclick="openTopicInQuiz('all')" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-indigo-700 text-sm font-bold shadow-lg shadow-indigo-950/15 hover:bg-indigo-50 active:scale-[0.98] transition">
             <span>Start Quiz</span>
@@ -140,7 +140,7 @@
         <!-- 3-Column Glassmorphic Stats Inside Hero -->
         <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5">
           <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3">
-            <div id="stat-total" class="text-xl sm:text-2xl font-extrabold">96</div>
+            <div id="stat-total" class="text-xl sm:text-2xl font-extrabold">126</div>
             <div class="text-[11px] sm:text-xs text-indigo-100 font-medium mt-0.5">Total Questions</div>
           </div>
           <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3">
@@ -210,7 +210,7 @@
       <div class="relative z-30 bg-white dark:bg-slate-900/95 rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.04] flex flex-wrap items-center justify-between gap-2">
         <div id="dd-cards-container" class="flex-1 min-w-[160px] sm:flex-none max-w-full"></div>
         <div class="flex items-center gap-2 shrink-0">
-          <span id="fc-counter" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60">1 / 96</span>
+          <span id="fc-counter" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60">1 / 126</span>
           <button onclick="shuffleFlashcards()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200/80 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
             <span>Shuffle</span>
@@ -364,10 +364,11 @@
       catDances: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
       catBooks: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
       catGeo: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
-      catScience: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17.6A2 2 0 007 20.5h10a2 2 0 001.8-2.9L14 8.5V3"/></svg>'
+      catScience: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17.6A2 2 0 007 20.5h10a2 2 0 001.8-2.9L14 8.5V3"/></svg>',
+      catComputer: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4"/></svg>'
     };
 
-    // ==================== 2. DATASET (96 QUESTIONS, 8 TOPICS) ====================
+    // ==================== 2. DATASET (126 QUESTIONS, 9 TOPICS) ====================
     const TOPICS = [
       { id: 'fillups', name: 'General Fill-ups', icon: SVG.catFillups, color: 'from-indigo-500 to-blue-500' },
       { id: 'musicians', name: 'Musicians & Instruments', icon: SVG.catMusicians, color: 'from-violet-500 to-purple-500' },
@@ -376,7 +377,8 @@
       { id: 'dances', name: 'Folk & Classical Dances', icon: SVG.catDances, color: 'from-rose-500 to-pink-500' },
       { id: 'books', name: 'Famous Books & Authors', icon: SVG.catBooks, color: 'from-fuchsia-500 to-purple-600' },
       { id: 'geo', name: 'Geography & World GK', icon: SVG.catGeo, color: 'from-cyan-500 to-sky-500' },
-      { id: 'science', name: 'Science & Inventions', icon: SVG.catScience, color: 'from-lime-500 to-emerald-600' }
+      { id: 'science', name: 'Science & Inventions', icon: SVG.catScience, color: 'from-lime-500 to-emerald-600' },
+      { id: 'computer', name: '2nd Computer Revision', icon: SVG.catComputer, color: 'from-cyan-500 to-blue-600' }
     ];
 
     const GK_DATA = [
@@ -490,7 +492,39 @@
       { id: 93, cat: 'science', q: 'Gas most abundant in Earth\'s atmosphere', a: 'Nitrogen' },
       { id: 94, cat: 'science', q: 'Vitamin produced when skin is exposed to sunlight', a: 'Vitamin D' },
       { id: 95, cat: 'science', q: 'Scientist who formulated the laws of motion', a: 'Isaac Newton' },
-      { id: 96, cat: 'science', q: 'SI unit of electric current', a: 'Ampere' }
+      { id: 96, cat: 'science', q: 'SI unit of electric current', a: 'Ampere' },
+
+      // 9. 2nd Computer Revision (30)
+      { id: 97, cat: 'computer', q: 'How many parts does a computer have?', a: 'Four' },
+      { id: 98, cat: 'computer', q: 'Which part displays our work?', a: 'Monitor' },
+      { id: 99, cat: 'computer', q: 'Which part is called the brain of a computer?', a: 'CPU' },
+      { id: 100, cat: 'computer', q: 'What is the full form of CPU?', a: 'Central Processing Unit' },
+      { id: 101, cat: 'computer', q: 'Which part is used for typing?', a: 'Keyboard' },
+      { id: 102, cat: 'computer', q: 'Which part is used to point and click?', a: 'Mouse' },
+      { id: 103, cat: 'computer', q: 'Writing on a computer is called?', a: 'Typing' },
+      { id: 104, cat: 'computer', q: 'What does VDU stand for?', a: 'Visual Display Unit' },
+      { id: 105, cat: 'computer', q: 'The top of a monitor is known as?', a: 'Screen' },
+      { id: 106, cat: 'computer', q: 'A computer works on?', a: 'Electricity' },
+      { id: 107, cat: 'computer', q: 'A computer cannot work?', a: 'On its own' },
+      { id: 108, cat: 'computer', q: 'Data given to a computer is called?', a: 'Input' },
+      { id: 109, cat: 'computer', q: 'A computer works on how many basic steps?', a: 'Three' },
+      { id: 110, cat: 'computer', q: 'The first step of computer working is?', a: 'Input' },
+      { id: 111, cat: 'computer', q: 'The second step of computer working is?', a: 'Processing' },
+      { id: 112, cat: 'computer', q: 'The third step is?', a: 'Output' },
+      { id: 113, cat: 'computer', q: 'Which device is used to type data?', a: 'Keyboard' },
+      { id: 114, cat: 'computer', q: 'Which device is used to move the cursor?', a: 'Mouse' },
+      { id: 115, cat: 'computer', q: 'Which device is shown as an input device in the chapter?', a: 'Scanner' },
+      { id: 116, cat: 'computer', q: 'Which device is used for playing games?', a: 'Joystick' },
+      { id: 117, cat: 'computer', q: 'Which key is used with other keys?', a: 'Shift' },
+      { id: 118, cat: 'computer', q: 'Which key moves the cursor to the beginning of a line?', a: 'Home' },
+      { id: 119, cat: 'computer', q: 'Which key moves the cursor to the end of a line?', a: 'End' },
+      { id: 120, cat: 'computer', q: 'Which key moves the cursor right by five spaces?', a: 'Tab' },
+      { id: 121, cat: 'computer', q: 'Which key activates the numeric keyboard?', a: 'Num Lock' },
+      { id: 122, cat: 'computer', q: 'Which key is the longest key on the keyboard?', a: 'Space bar key' },
+      { id: 123, cat: 'computer', q: 'Which key erases text on the left side of the cursor?', a: 'Backspace' },
+      { id: 124, cat: 'computer', q: 'Which key displays capital letters when it is on?', a: 'Caps Lock' },
+      { id: 125, cat: 'computer', q: 'Which key moves the cursor up, down, left, and right?', a: 'Cursor Control Key' },
+      { id: 126, cat: 'computer', q: 'Which key displays a capital letter when Caps Lock is off?', a: 'Shift' }
     ];
 
     // ==================== 3. GLOBAL STATE ====================
