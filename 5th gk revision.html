@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GK Revision Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -11,444 +11,556 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* 3D Flashcard flip styles */
-    .perspective { perspective: 1000px; }
-    .preserve-3d { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .rotate-y-180 { transform: rotateY(180deg); }
-    /* Smooth swipe feedback */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    /* Crisp Daylight Ambient Canvas (Light Mode Only) */
+    html:not(.dark) body {
+      background-color: #f3f6fc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.07) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Smooth Swipe Feedback */
     .quiz-card {
       touch-action: pan-y;
       user-select: none;
       transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
+    /* Listening Pulse */
     @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); }
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55); }
       70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
       100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
     }
     .listening-pulse {
-      animation: pulse-ring 1.3s infinite;
+      animation: pulse-ring 1.25s infinite;
+    }
+    /* Custom Dropdown Animation */
+    @keyframes dropdown-in {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dropdown-menu-anim {
+      transform-origin: top left;
+      animation: dropdown-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Hide scrollbar for match slider */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden transition-colors duration-200">
+<body class="bg-[#f3f6fc] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 shadow-[0_1px_12px_rgba(15,23,42,0.05)] dark:shadow-none">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center font-extrabold text-base shadow-md shadow-indigo-500/30 shrink-0">
           GK
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">GK Revision Hub</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">96 Questions • 8 Topics</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">GK Revision Hub</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">96 Questions &bull; 8 Topics</p>
         </div>
       </div>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-        <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Home</button>
-        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Quiz</button>
-        <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Flashcards</button>
-        <button data-tab="match" onclick="switchTab('match')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Match</button>
-        <button data-tab="notes" onclick="switchTab('notes')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Notes</button>
+      <nav class="hidden md:flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/50">
+        <button data-tab="home" onclick="switchTab('home')" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Home</button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Quiz</button>
+        <button data-tab="cards" onclick="switchTab('cards')" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Cards</button>
+        <button data-tab="match" onclick="switchTab('match')" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Match</button>
+        <button data-tab="notes" onclick="switchTab('notes')" class="desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition">Notes</button>
       </nav>
 
-      <!-- Utility Buttons -->
+      <!-- Utility Toggles -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition">
-          🔊
-        </button>
-        <button id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition">
-          ☀️
-        </button>
+        <button id="btn-sound" onclick="toggleSound()" aria-label="Toggle Sound" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 shadow-sm transition"></button>
+        <button id="btn-theme" onclick="toggleTheme()" aria-label="Toggle Theme" class="p-2 rounded-xl bg-indigo-50 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700 border border-indigo-200/90 dark:border-slate-700/60 text-indigo-600 dark:text-amber-400 shadow-sm transition"></button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-8">
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 pb-24 md:pb-8">
 
-    <!-- ==================== HOME TAB ==================== -->
+    <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="tab-section space-y-5">
-      <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+      <!-- Hero Card with Embedded Stats -->
+      <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 rounded-3xl p-5 sm:p-6 text-white shadow-xl shadow-indigo-600/25 dark:shadow-indigo-900/20">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold">Welcome back!</h2>
-            <p class="text-indigo-100 text-sm mt-1">Practice all 96 handwritten notebook revision questions interactively.</p>
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome back!</h2>
+            <p class="text-indigo-100 text-xs sm:text-sm mt-1 leading-relaxed">Practice all 96 handwritten notebook revision questions interactively.</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="openTopicInQuiz('all')" class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 shadow-sm transition">
-              Start Quiz
-            </button>
-            <button onclick="switchTab('flashcards')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm backdrop-blur transition">
-              Flashcards
-            </button>
-          </div>
+          <button onclick="openTopicInQuiz('all')" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-indigo-700 text-sm font-bold shadow-lg shadow-indigo-950/15 hover:bg-indigo-50 active:scale-[0.98] transition">
+            <span>Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
         </div>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-3 gap-3 mt-5">
-          <div class="bg-white/15 backdrop-blur rounded-xl p-3">
+        <!-- 3-Column Glassmorphic Stats Inside Hero -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5">
+          <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3">
             <div id="stat-total" class="text-xl sm:text-2xl font-extrabold">96</div>
-            <div class="text-[11px] sm:text-xs text-indigo-100">Total Questions</div>
+            <div class="text-[11px] sm:text-xs text-indigo-100 font-medium mt-0.5">Total Questions</div>
           </div>
-          <div class="bg-white/15 backdrop-blur rounded-xl p-3">
+          <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3">
             <div id="stat-mastered" class="text-xl sm:text-2xl font-extrabold">0</div>
-            <div class="text-[11px] sm:text-xs text-indigo-100">Mastered</div>
+            <div class="text-[11px] sm:text-xs text-indigo-100 font-medium mt-0.5">Mastered</div>
           </div>
-          <div class="bg-white/15 backdrop-blur rounded-xl p-3">
+          <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3">
             <div id="stat-progress" class="text-xl sm:text-2xl font-extrabold">0%</div>
-            <div class="text-[11px] sm:text-xs text-indigo-100">Progress</div>
+            <div class="text-[11px] sm:text-xs text-indigo-100 font-medium mt-0.5">Progress</div>
           </div>
         </div>
       </div>
 
+      <!-- Choose a Topic -->
       <div>
-        <h3 class="text-base sm:text-lg font-bold mb-3">Choose a Topic</h3>
-        <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <h3 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">Choose a Topic</h3>
+        <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
-    <!-- ==================== QUIZ TAB ==================== -->
+    <!-- ==================== TAB 2: QUIZ ==================== -->
     <section id="tab-quiz" class="tab-section hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <select id="quiz-category" onchange="initQuiz()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="all">All Topics (96)</option>
-            </select>
-            <button onclick="initQuiz()" class="px-3 py-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-semibold hover:bg-indigo-200 dark:hover:bg-indigo-900/60 transition">
-              🔀 Shuffle
+      <!-- Controls Card -->
+      <div class="relative z-30 bg-white dark:bg-slate-900/95 rounded-2xl p-3.5 border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.04] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="dd-quiz-container" class="flex-1 min-w-[160px] sm:flex-none max-w-full"></div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="initQuiz()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200/80 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              <span>Shuffle</span>
             </button>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-toggle-all" onclick="toggleShowAllAnswers()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            <button id="btn-quiz-show-all" onclick="toggleShowAllQuizAnswers()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-600/20 transition">
               Show All Answers
             </button>
-            <button onclick="resetQuizChecks()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition">
-              Reset
-            </button>
           </div>
         </div>
 
-        <!-- Live Score Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm">
-          <p class="text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-indigo-600 dark:text-indigo-400">Tap</span> question to speak & auto-check • <span class="font-semibold text-indigo-600 dark:text-indigo-400">Swipe</span> left/right to reveal
-          </p>
-          <div class="flex items-center gap-2 font-bold">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Checked: <span id="score-checked">0</span></span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">✓ <span id="score-correct">0</span></span>
-            <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">✗ <span id="score-wrong">0</span></span>
+        <!-- Compact Live Score Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
+          <span class="text-slate-600 dark:text-slate-400">
+            <strong class="text-indigo-600 dark:text-indigo-400">Tap</strong> mic to speak &bull; <strong class="text-indigo-600 dark:text-indigo-400">Swipe</strong> card to reveal
+          </span>
+          <div class="flex items-center gap-1.5 font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300">
+              Checked: <span id="quiz-score-checked">0</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200/80 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="quiz-score-correct">0</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/40 border border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              <span id="quiz-score-wrong">0</span>
+            </span>
           </div>
         </div>
       </div>
 
-      <!-- Questions List -->
-      <div id="quiz-list" class="space-y-2.5"></div>
+      <!-- Quiz Cards Container -->
+      <div id="quiz-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== FLASHCARDS TAB ==================== -->
-    <section id="tab-flashcards" class="tab-section hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <select id="fc-category" onchange="initFlashcards()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="all">All Topics (96)</option>
-        </select>
-        <div class="flex items-center gap-2">
-          <span id="fc-counter" class="text-sm font-bold text-slate-600 dark:text-slate-300 px-2">1 / 96</span>
-          <button onclick="shuffleFlashcards()" class="px-3 py-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-semibold hover:bg-indigo-200 transition">
-            🔀 Shuffle
+    <!-- ==================== TAB 3: FLASHCARDS ==================== -->
+    <section id="tab-cards" class="tab-section hidden space-y-5">
+      <!-- Top Bar -->
+      <div class="relative z-30 bg-white dark:bg-slate-900/95 rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.04] flex flex-wrap items-center justify-between gap-2">
+        <div id="dd-cards-container" class="flex-1 min-w-[160px] sm:flex-none max-w-full"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="fc-counter" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60">1 / 96</span>
+          <button onclick="shuffleFlashcards()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200/80 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            <span>Shuffle</span>
           </button>
         </div>
       </div>
 
-      <div class="perspective max-w-2xl mx-auto">
-        <div id="flashcard-inner" onclick="flipFlashcard()" class="preserve-3d relative w-full min-h-[260px] sm:min-h-[300px] cursor-pointer">
-          <!-- Front -->
-          <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-900/60 rounded-3xl p-6 sm:p-8 shadow-md flex flex-col items-center justify-center text-center">
-            <span id="fc-topic" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full mb-4">Topic</span>
-            <p id="fc-question" class="text-lg sm:text-xl font-bold leading-relaxed"></p>
-            <span class="text-xs text-slate-400 mt-6">Tap card to reveal answer</span>
+      <!-- 3D Flip Card -->
+      <div class="perspective-1000 max-w-xl mx-auto pt-2">
+        <div id="fc-card" class="preserve-3d relative w-full min-h-[300px] sm:min-h-[340px] cursor-pointer select-none">
+          <!-- Front Face -->
+          <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 border-2 border-indigo-100 dark:border-indigo-900/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-950/[0.08] dark:shadow-indigo-950/20 flex flex-col items-center justify-center text-center">
+            <span id="fc-topic-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/50 px-3 py-1 rounded-full mb-5">Topic</span>
+            <p id="fc-question" class="text-lg sm:text-xl font-bold leading-relaxed text-slate-900 dark:text-slate-100 break-words"></p>
+            <span class="text-xs text-slate-500 dark:text-slate-400 mt-7 font-medium">Tap to flip &bull; Swipe left/right to change</span>
           </div>
-          <!-- Back -->
-          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col items-center justify-center text-center">
-            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full mb-4">Answer</span>
-            <p id="fc-answer" class="text-2xl sm:text-3xl font-extrabold leading-relaxed"></p>
-            <span class="text-xs text-indigo-100 mt-6">Tap card to flip back</span>
+          <!-- Back Face -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-600/25 dark:shadow-indigo-900/30 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur border border-white/20 px-3 py-1 rounded-full mb-5">Answer</span>
+            <p id="fc-answer" class="text-2xl sm:text-3xl font-extrabold leading-snug break-words"></p>
+            <span class="text-xs text-indigo-100/90 mt-7 font-medium">Tap to flip back &bull; Swipe left/right to change</span>
           </div>
         </div>
       </div>
-
-      <p class="text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-        ← Swipe right for Previous • Tap to flip • Swipe left for Next →
-      </p>
     </section>
 
-    <!-- ==================== MATCH GAME TAB ==================== -->
+    <!-- ==================== TAB 4: MATCH GAME ==================== -->
     <section id="tab-match" class="tab-section hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center gap-2 flex-wrap">
-          <select id="match-category" onchange="initMatchGame()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="musicians">Musicians & Instruments</option>
-            <option value="parks">National Parks</option>
-            <option value="power">Power Projects</option>
-            <option value="books">Books & Authors</option>
-            <option value="dances">Folk Dances</option>
-          </select>
-          <button onclick="initMatchGame()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">New Round</button>
+      <!-- Top Bar -->
+      <div class="relative z-30 bg-white dark:bg-slate-900/95 rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.04] space-y-2.5">
+        <div class="w-full">
+          <div id="dd-match-container" class="w-full max-w-full"></div>
         </div>
-        <div class="flex items-center gap-3 text-sm font-bold">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">⏱ <span id="match-timer">0s</span></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Moves: <span id="match-moves">0</span></span>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Matched: <span id="match-count">0/0</span></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm font-bold">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300">
+              <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+              <span id="match-timer">0s</span>
+            </span>
+            <button onclick="initMatchGame()" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200/80 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              <span>Shuffle</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/40 border border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              <span>Wrong: <span id="match-wrong">0</span></span>
+            </span>
+            <span class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200/80 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300">
+              Matched: <span id="match-progress">0 / 10</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div id="match-status" class="hidden p-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 font-bold text-center"></div>
+      <!-- Completion Banner -->
+      <div id="match-banner" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 font-bold text-center text-sm shadow-sm flex items-center justify-center gap-2"></div>
 
-      <div class="flex sm:grid sm:grid-cols-2 gap-4 overflow-x-auto sm:overflow-x-visible snap-x snap-mandatory pb-2">
-        <div class="w-full shrink-0 sm:shrink snap-start space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column A <span class="sm:hidden font-normal normal-case text-slate-400">(swipe left for Column B →)</span></h4>
-          <div id="match-left" class="space-y-2"></div>
+      <!-- Mobile Column Slide Pills -->
+      <div class="flex md:hidden items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.03]">
+        <button id="pill-col-a" onclick="slideMatchColumn(0)" class="flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+          Column A: Questions
+        </button>
+        <button id="pill-col-b" onclick="slideMatchColumn(1)" class="flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-400">
+          Column B: Answers
+        </button>
+      </div>
+
+      <!-- Horizontal Snap-Scroll Container (Mobile) / 2-Column Grid (Desktop) -->
+      <div id="match-slider" class="flex md:grid md:grid-cols-2 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth no-scrollbar pb-2">
+        <!-- Column A -->
+        <div class="w-full shrink-0 md:shrink snap-center space-y-2.5">
+          <div class="hidden md:block text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column A: Questions</div>
+          <div id="match-col-a" class="space-y-2.5"></div>
         </div>
-        <div class="w-full shrink-0 sm:shrink snap-start space-y-2 min-w-0">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column B <span class="sm:hidden font-normal normal-case text-slate-400">(← swipe right for Column A)</span></h4>
-          <div id="match-right" class="space-y-2"></div>
+        <!-- Column B -->
+        <div class="w-full shrink-0 md:shrink snap-center space-y-2.5">
+          <div class="hidden md:block text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Column B: Answers</div>
+          <div id="match-col-b" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== NOTES TAB ==================== -->
+    <!-- ==================== TAB 5: STUDY NOTES ==================== -->
     <section id="tab-notes" class="tab-section hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-2 sm:items-center justify-between w-full max-w-full overflow-hidden">
-        <input id="notes-search" oninput="renderNotes()" type="text" placeholder="Search questions or answers..." class="w-full sm:flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto min-w-0">
-          <select id="notes-category" onchange="renderNotes()" class="flex-1 sm:flex-none min-w-0 max-w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate">
-            <option value="all">All Topics (96)</option>
-          </select>
-          <button id="notes-hide-btn" onclick="toggleNotesAnswers()" class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold whitespace-nowrap transition">
+      <!-- Search & Filter Bar -->
+      <div class="relative z-30 bg-white dark:bg-slate-900/95 rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-sm shadow-slate-900/[0.04] space-y-2.5">
+        <div class="relative w-full min-w-0">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+          <input id="notes-search" oninput="renderNotes()" type="text" placeholder="Search questions or answers..." class="w-full min-w-0 pl-10 pr-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition" />
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-w-0">
+          <div id="dd-notes-container" class="flex-1 min-w-0 max-w-full"></div>
+          <button id="btn-notes-toggle" onclick="toggleNotesAnswers()" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap transition">
             Hide Answers
           </button>
         </div>
       </div>
-      <div id="notes-list" class="space-y-2 w-full max-w-full overflow-hidden"></div>
+
+      <!-- Notes List -->
+      <div id="notes-list" class="space-y-2.5"></div>
     </section>
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 h-16">
-    <button data-tab="home" onclick="switchTab('home')" class="mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-semibold">
-      <span class="text-lg">🏠</span>Home
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_18px_rgba(15,23,42,0.06)] dark:shadow-none grid grid-cols-5 h-16">
+    <button data-tab="home" onclick="switchTab('home')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Home</span>
     </button>
-    <button data-tab="quiz" onclick="switchTab('quiz')" class="mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-semibold">
-      <span class="text-lg">🎤</span>Quiz
+    <button data-tab="quiz" onclick="switchTab('quiz')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+      <span>Quiz</span>
     </button>
-    <button data-tab="flashcards" onclick="switchTab('flashcards')" class="mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-semibold">
-      <span class="text-lg">🃏</span>Cards
+    <button data-tab="cards" onclick="switchTab('cards')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18"/></svg>
+      <span>Cards</span>
     </button>
-    <button data-tab="match" onclick="switchTab('match')" class="mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-semibold">
-      <span class="text-lg">🧩</span>Match
+    <button data-tab="match" onclick="switchTab('match')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+      <span>Match</span>
     </button>
-    <button data-tab="notes" onclick="switchTab('notes')" class="mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-semibold">
-      <span class="text-lg">📚</span>Notes
+    <button data-tab="notes" onclick="switchTab('notes')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span>Notes</span>
     </button>
   </nav>
 
-  <!-- Toast / Message Box -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl max-w-sm text-center"></div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl max-w-[90vw] text-center"></div>
 
   <script>
-    // ==================== 1. DATASET (96 Questions, 8 Topics) ====================
-    const CATEGORIES = [
-      { id: 'fillups', name: 'General Fill-ups', icon: '📝', color: 'from-indigo-500 to-blue-500', count: 25 },
-      { id: 'musicians', name: 'Musicians & Instruments', icon: '🎵', color: 'from-violet-500 to-purple-500', count: 10 },
-      { id: 'parks', name: 'National Parks', icon: '🐯', color: 'from-emerald-500 to-teal-500', count: 8 },
-      { id: 'power', name: 'Power Projects', icon: '⚡', color: 'from-amber-500 to-orange-500', count: 10 },
-      { id: 'superlatives', name: 'Superlatives of India', icon: '🏆', color: 'from-rose-500 to-pink-500', count: 13 },
-      { id: 'rulers', name: 'Famous Indian Rulers', icon: '👑', color: 'from-cyan-500 to-sky-500', count: 10 },
-      { id: 'books', name: 'Books & Authors', icon: '📖', color: 'from-fuchsia-500 to-purple-600', count: 12 },
-      { id: 'dances', name: 'Folk Dances', icon: '💃', color: 'from-orange-500 to-red-500', count: 8 }
+    // ==================== 1. SVG ICONS (ZERO EMOJIS) ====================
+    const SVG = {
+      soundOn: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>',
+      soundOff: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>',
+      sun: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',
+      moon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+      mic: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>',
+      pause: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/></svg>',
+      check: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      cross: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>',
+      chevron: '<svg class="w-4 h-4 shrink-0 text-indigo-500 dark:text-indigo-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>',
+      trophy: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9H4.5a2.5 2.5 0 010-5H6m12 5h1.5a2.5 2.5 0 000-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22m7-7.34V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0012 0V2z"/></svg>',
+      catFillups: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>',
+      catMusicians: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>',
+      catParks: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22V8m0 0l-4 4m4-4l4 4M5 12a7 7 0 0114 0c0 3.5-2 6-7 6s-7-2.5-7-6z"/></svg>',
+      catPower: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+      catDances: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      catBooks: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+      catGeo: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
+      catScience: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17.6A2 2 0 007 20.5h10a2 2 0 001.8-2.9L14 8.5V3"/></svg>'
+    };
+
+    // ==================== 2. DATASET (96 QUESTIONS, 8 TOPICS) ====================
+    const TOPICS = [
+      { id: 'fillups', name: 'General Fill-ups', icon: SVG.catFillups, color: 'from-indigo-500 to-blue-500' },
+      { id: 'musicians', name: 'Musicians & Instruments', icon: SVG.catMusicians, color: 'from-violet-500 to-purple-500' },
+      { id: 'parks', name: 'National Parks & Sanctuaries', icon: SVG.catParks, color: 'from-emerald-500 to-teal-500' },
+      { id: 'power', name: 'Power Projects & Dams', icon: SVG.catPower, color: 'from-amber-500 to-orange-500' },
+      { id: 'dances', name: 'Folk & Classical Dances', icon: SVG.catDances, color: 'from-rose-500 to-pink-500' },
+      { id: 'books', name: 'Famous Books & Authors', icon: SVG.catBooks, color: 'from-fuchsia-500 to-purple-600' },
+      { id: 'geo', name: 'Geography & World GK', icon: SVG.catGeo, color: 'from-cyan-500 to-sky-500' },
+      { id: 'science', name: 'Science & Inventions', icon: SVG.catScience, color: 'from-lime-500 to-emerald-600' }
     ];
 
     const GK_DATA = [
-      // General Fill-ups (25)
+      // 1. General Fill-ups (25)
       { id: 1, cat: 'fillups', q: 'Air Force Academy is situated in ____.', a: 'Hyderabad' },
       { id: 2, cat: 'fillups', q: 'Naval training centre INS Mandovi is in ____.', a: 'Goa' },
-      { id: 3, cat: 'fillups', q: 'A ____ is a place with scanty water and typically covered with sand.', a: 'Desert' },
-      { id: 4, cat: 'fillups', q: '____ is a house made of ice blocks.', a: 'Igloo' },
-      { id: 5, cat: 'fillups', q: 'A lake is a body of ____ with land around it.', a: 'Water' },
-      { id: 6, cat: 'fillups', q: 'A ____ is a fire generating from earth with molten mass called lava.', a: 'Volcano' },
-      { id: 7, cat: 'fillups', q: 'Indian Military Academy is situated in ____.', a: 'Dehradun' },
-      { id: 8, cat: 'fillups', q: '"I will not give an inch of Jhansi to Firangis" — ____.', a: 'Jhansi Ki Rani' },
-      { id: 9, cat: 'fillups', q: '____ was the captain of the Indian team that won the World Cup in 1983.', a: 'Kapil Dev' },
-      { id: 10, cat: 'fillups', q: 'The first Indian to score a triple century in Test cricket was ____.', a: 'Virender Sehwag' },
-      { id: 11, cat: 'fillups', q: '"Truth and non-violence are my God" — ____.', a: 'Mahatma Gandhi' },
-      { id: 12, cat: 'fillups', q: 'Pete Sampras of USA won the record ____ Grand Slam men\'s singles titles.', a: '14' },
-      { id: 13, cat: 'fillups', q: '____ was the first Indian tennis player to reach the top 50 in world rankings.', a: 'Sania Mirza' },
-      { id: 14, cat: 'fillups', q: '____ is one of the youngest Indians to receive the Padma Shree award.', a: 'Sania Mirza' },
-      { id: 15, cat: 'fillups', q: '"Aram Haram Hai" — ____.', a: 'Jawaharlal Nehru' },
-      { id: 16, cat: 'fillups', q: '____ is the frozen dew.', a: 'Frost' },
-      { id: 17, cat: 'fillups', q: '____ layer protects the earth from harmful UV rays.', a: 'Ozone' },
-      { id: 18, cat: 'fillups', q: 'The ____ zone is the one where rays of the sun are almost perpendicular and is the hottest.', a: 'Torrid' },
-      { id: 19, cat: 'fillups', q: '____ is the term that represents the animal kingdom in a particular region.', a: 'Fauna' },
-      { id: 20, cat: 'fillups', q: 'The headquarters of all three armed forces are located in ____.', a: 'Delhi' },
-      { id: 21, cat: 'fillups', q: 'The shape of the Earth is ____.', a: 'Spherical' },
-      { id: 22, cat: 'fillups', q: 'Yamuna river is in ____.', a: 'Delhi' },
-      { id: 23, cat: 'fillups', q: 'Zakir Hussain played the ____.', a: 'Tabla' },
-      { id: 24, cat: 'fillups', q: 'The first cricketer to score 400 in a Test match was ____.', a: 'Brian Lara' },
-      { id: 25, cat: 'fillups', q: 'First Asian woman to cross the English Channel was ____.', a: 'Arati Saha' },
+      { id: 3, cat: 'fillups', q: 'A ____ is a place with scanty water and mostly covered with sand.', a: 'Desert' },
+      { id: 4, cat: 'fillups', q: 'A lake is a body of ____ with land around it.', a: 'Water' },
+      { id: 5, cat: 'fillups', q: 'The first Indian to score a triple century in Test cricket was ____.', a: 'Virender Sehwag' },
+      { id: 6, cat: 'fillups', q: 'Pete Sampras of USA won the record ____ Grand Slam men\'s singles titles.', a: '14' },
+      { id: 7, cat: 'fillups', q: '"Truth and non-violence are my God" — ____.', a: 'Mahatma Gandhi' },
+      { id: 8, cat: 'fillups', q: 'Zakir Hussain played the ____.', a: 'Tabla' },
+      { id: 9, cat: 'fillups', q: '____ was the first Indian tennis player to reach the top 50 in world rankings.', a: 'Vijay Amritraj' },
+      { id: 10, cat: 'fillups', q: '____ is a house made of ice blocks.', a: 'Igloo' },
+      { id: 11, cat: 'fillups', q: 'Indian Military Academy is situated in ____.', a: 'Dehradun' },
+      { id: 12, cat: 'fillups', q: '____ was the captain of the Indian team that won the 1983 Cricket World Cup.', a: 'Kapil Dev' },
+      { id: 13, cat: 'fillups', q: '"Aram Haram Hai" was a famous slogan by ____.', a: 'Jawaharlal Nehru' },
+      { id: 14, cat: 'fillups', q: '____ is the frozen dew formed on cold surfaces.', a: 'Frost' },
+      { id: 15, cat: 'fillups', q: 'The ____ layer protects the Earth from harmful UV rays.', a: 'Ozone' },
+      { id: 16, cat: 'fillups', q: 'The ____ zone is the hottest zone where sun rays are almost perpendicular.', a: 'Torrid' },
+      { id: 17, cat: 'fillups', q: '____ represents the animal kingdom of a particular region.', a: 'Fauna' },
+      { id: 18, cat: 'fillups', q: 'The headquarters of all three Indian armed forces are located in ____.', a: 'New Delhi' },
+      { id: 19, cat: 'fillups', q: 'The first cricketer to score 400 runs in a Test innings was ____.', a: 'Brian Lara' },
+      { id: 20, cat: 'fillups', q: 'The first Asian woman to swim across the English Channel was ____.', a: 'Arati Saha' },
+      { id: 21, cat: 'fillups', q: 'A ____ is an opening in the Earth\'s crust from which molten lava erupts.', a: 'Volcano' },
+      { id: 22, cat: 'fillups', q: 'The National Defence Academy (NDA) is located at Khadakwasla near ____.', a: 'Pune' },
+      { id: 23, cat: 'fillups', q: 'The ____ is the national aquatic animal of India.', a: 'Ganges River Dolphin' },
+      { id: 24, cat: 'fillups', q: 'The first woman President of India was ____.', a: 'Pratibha Patil' },
+      { id: 25, cat: 'fillups', q: 'The Constitution of India came into effect on 26 January ____.', a: '1950' },
 
-      // Musicians & Instruments (10)
-      { id: 26, cat: 'musicians', q: 'Shiv Kumar Sharma', a: 'Santoor' },
-      { id: 27, cat: 'musicians', q: 'Sultan Khan', a: 'Sarangi' },
-      { id: 28, cat: 'musicians', q: 'Vishwa Mohan Bhatt', a: 'Guitar' },
-      { id: 29, cat: 'musicians', q: 'Zubin Mehta', a: 'Violin' },
-      { id: 30, cat: 'musicians', q: 'Sadiq Ali Khan', a: 'Veena' },
-      { id: 31, cat: 'musicians', q: 'Amjad Ali Khan', a: 'Sarod' },
-      { id: 32, cat: 'musicians', q: 'Bismillah Khan', a: 'Shehnai' },
-      { id: 33, cat: 'musicians', q: 'Hariprasad Chaurasia', a: 'Flute' },
-      { id: 34, cat: 'musicians', q: 'Zakir Hussain', a: 'Tabla' },
-      { id: 35, cat: 'musicians', q: 'Ravi Shankar', a: 'Sitar' },
+      // 2. Musicians & Instruments (10)
+      { id: 26, cat: 'musicians', q: 'Pandit Shiv Kumar Sharma', a: 'Santoor' },
+      { id: 27, cat: 'musicians', q: 'Ustad Sultan Khan', a: 'Sarangi' },
+      { id: 28, cat: 'musicians', q: 'Pandit Vishwa Mohan Bhatt', a: 'Mohan Veena' },
+      { id: 29, cat: 'musicians', q: 'Ustad Amjad Ali Khan', a: 'Sarod' },
+      { id: 30, cat: 'musicians', q: 'Ustad Bismillah Khan', a: 'Shehnai' },
+      { id: 31, cat: 'musicians', q: 'Pandit Hariprasad Chaurasia', a: 'Flute' },
+      { id: 32, cat: 'musicians', q: 'Ustad Zakir Hussain', a: 'Tabla' },
+      { id: 33, cat: 'musicians', q: 'Pandit Ravi Shankar', a: 'Sitar' },
+      { id: 34, cat: 'musicians', q: 'Ustad Alla Rakha', a: 'Tabla' },
+      { id: 35, cat: 'musicians', q: 'L. Subramaniam', a: 'Violin' },
 
-      // National Parks (8)
-      { id: 36, cat: 'parks', q: 'Kaziranga National Park', a: 'Golaghat, Assam' },
+      // 3. National Parks & Sanctuaries (12)
+      { id: 36, cat: 'parks', q: 'Kaziranga National Park', a: 'Assam' },
       { id: 37, cat: 'parks', q: 'Sundarbans National Park', a: 'West Bengal' },
-      { id: 38, cat: 'parks', q: 'Ranthambore Tiger Sanctuary', a: 'Sawai Madhopur, Rajasthan' },
-      { id: 39, cat: 'parks', q: 'Periyar Sanctuary', a: 'Idukki, Kerala' },
-      { id: 40, cat: 'parks', q: 'Corbett National Park', a: 'Nainital, Uttarakhand' },
-      { id: 41, cat: 'parks', q: 'Ghana Bird Sanctuary', a: 'Bharatpur, Rajasthan' },
-      { id: 42, cat: 'parks', q: 'Gir National Park', a: 'Junagadh, Gujarat' },
-      { id: 43, cat: 'parks', q: 'Kanha National Park', a: 'Mandla, Madhya Pradesh' },
+      { id: 38, cat: 'parks', q: 'Ranthambore National Park', a: 'Rajasthan' },
+      { id: 39, cat: 'parks', q: 'Periyar Wildlife Sanctuary', a: 'Kerala' },
+      { id: 40, cat: 'parks', q: 'Jim Corbett National Park', a: 'Uttarakhand' },
+      { id: 41, cat: 'parks', q: 'Keoladeo Ghana Bird Sanctuary', a: 'Rajasthan' },
+      { id: 42, cat: 'parks', q: 'Gir National Park', a: 'Gujarat' },
+      { id: 43, cat: 'parks', q: 'Kanha National Park', a: 'Madhya Pradesh' },
+      { id: 44, cat: 'parks', q: 'Bandipur National Park', a: 'Karnataka' },
+      { id: 45, cat: 'parks', q: 'Manas National Park', a: 'Assam' },
+      { id: 46, cat: 'parks', q: 'Dachigam National Park', a: 'Jammu and Kashmir' },
+      { id: 47, cat: 'parks', q: 'Simlipal National Park', a: 'Odisha' },
 
-      // Power Projects (10)
-      { id: 44, cat: 'power', q: 'Panki Thermal Power Station', a: 'Uttar Pradesh' },
-      { id: 45, cat: 'power', q: 'Neyveli Thermal Power Station', a: 'Tamil Nadu' },
-      { id: 46, cat: 'power', q: 'Trombay Thermal Power Project', a: 'Maharashtra' },
-      { id: 47, cat: 'power', q: 'Nathpa Jhakri Hydro-electric Project', a: 'Himachal Pradesh' },
-      { id: 48, cat: 'power', q: 'Badarpur Thermal Power Station', a: 'Delhi' },
+      // 4. Power Projects & Dams (10)
+      { id: 48, cat: 'power', q: 'Tehri Dam (Highest Dam in India)', a: 'Uttarakhand' },
       { id: 49, cat: 'power', q: 'Hirakud Hydro-electric Project', a: 'Odisha' },
-      { id: 50, cat: 'power', q: 'Nizam Sagar Hydel Scheme', a: 'Telangana / Andhra Pradesh' },
-      { id: 51, cat: 'power', q: 'Salal Hydro-electric Project', a: 'Jammu and Kashmir' },
-      { id: 52, cat: 'power', q: 'Loktak Hydro-electric Project', a: 'Manipur' },
-      { id: 53, cat: 'power', q: 'Korba Thermal Project', a: 'Chhattisgarh' },
+      { id: 50, cat: 'power', q: 'Bhakra Nangal Dam', a: 'Himachal Pradesh' },
+      { id: 51, cat: 'power', q: 'Nathpa Jhakri Hydro-electric Project', a: 'Himachal Pradesh' },
+      { id: 52, cat: 'power', q: 'Salal Hydro-electric Project', a: 'Jammu and Kashmir' },
+      { id: 53, cat: 'power', q: 'Loktak Hydro-electric Project', a: 'Manipur' },
+      { id: 54, cat: 'power', q: 'Neyveli Thermal Power Station', a: 'Tamil Nadu' },
+      { id: 55, cat: 'power', q: 'Korba Thermal Power Project', a: 'Chhattisgarh' },
+      { id: 56, cat: 'power', q: 'Sardar Sarovar Dam', a: 'Gujarat' },
+      { id: 57, cat: 'power', q: 'Nagarjuna Sagar Dam', a: 'Telangana' },
 
-      // Superlatives of India (13)
-      { id: 54, cat: 'superlatives', q: 'Largest lake of India (in Kashmir)', a: 'Wular Lake' },
-      { id: 55, cat: 'superlatives', q: 'Largest state of India in terms of area', a: 'Rajasthan' },
-      { id: 56, cat: 'superlatives', q: 'Largest church of India', a: 'St. Francis' },
-      { id: 57, cat: 'superlatives', q: 'Smallest state of India', a: 'Goa' },
-      { id: 58, cat: 'superlatives', q: 'Largest desert of India', a: 'Thar' },
-      { id: 59, cat: 'superlatives', q: 'Highest gateway of India', a: 'Buland Darwaza' },
-      { id: 60, cat: 'superlatives', q: 'Largest gurudwara of India', a: 'Golden Temple' },
-      { id: 61, cat: 'superlatives', q: 'Longest road / highway in India', a: 'National Highway 44' },
-      { id: 62, cat: 'superlatives', q: 'Largest dome of India', a: 'Gol Gumbaz' },
-      { id: 63, cat: 'superlatives', q: 'Highest dam of India', a: 'The Tehri Dam' },
-      { id: 64, cat: 'superlatives', q: 'Longest beach of India', a: 'Marina Beach' },
-      { id: 65, cat: 'superlatives', q: 'Busiest bridge of India', a: 'Howrah Bridge' },
-      { id: 66, cat: 'superlatives', q: 'Largest barrage of India', a: 'Farakka' },
+      // 5. Folk & Classical Dances (10)
+      { id: 58, cat: 'dances', q: 'Ghoomar', a: 'Rajasthan' },
+      { id: 59, cat: 'dances', q: 'Garba & Dandiya Ras', a: 'Gujarat' },
+      { id: 60, cat: 'dances', q: 'Lavani', a: 'Maharashtra' },
+      { id: 61, cat: 'dances', q: 'Bihu', a: 'Assam' },
+      { id: 62, cat: 'dances', q: 'Bhangra & Giddha', a: 'Punjab' },
+      { id: 63, cat: 'dances', q: 'Kathakali', a: 'Kerala' },
+      { id: 64, cat: 'dances', q: 'Bharatanatyam', a: 'Tamil Nadu' },
+      { id: 65, cat: 'dances', q: 'Kuchipudi', a: 'Andhra Pradesh' },
+      { id: 66, cat: 'dances', q: 'Cheraw (Bamboo Dance)', a: 'Mizoram' },
+      { id: 67, cat: 'dances', q: 'Nati', a: 'Himachal Pradesh' },
 
-      // Famous Indian Rulers (10)
-      { id: 67, cat: 'rulers', q: 'Great king of the south and father of Tipu Sultan', a: 'Hyder Ali' },
-      { id: 68, cat: 'rulers', q: 'He defeated the Mughals many times', a: 'Maharana Pratap' },
-      { id: 69, cat: 'rulers', q: 'The last king of the Mughal Empire', a: 'Bahadur Shah Zafar' },
-      { id: 70, cat: 'rulers', q: 'Great ruler of Jhansi who fought the British bravely', a: 'Rani Jhansi' },
-      { id: 71, cat: 'rulers', q: 'He built the famous Tower of Victory (Vijay Stambh)', a: 'Rana Kumbha' },
-      { id: 72, cat: 'rulers', q: 'He fought the famous Battle of Kalinga', a: 'Ashoka' },
-      { id: 73, cat: 'rulers', q: 'Founder of the great Mauryan Empire', a: 'Chandragupta Maurya' },
-      { id: 74, cat: 'rulers', q: 'He is also called the "Napoleon of India"', a: 'Samudragupta' },
-      { id: 75, cat: 'rulers', q: 'Founder of the Maratha Empire', a: 'Shivaji' },
-      { id: 76, cat: 'rulers', q: 'First Muslim woman ruler who adorned the throne of Delhi', a: 'Razia Sultan' },
+      // 6. Famous Books & Authors (10)
+      { id: 68, cat: 'books', q: 'Mahabharata', a: 'Ved Vyas' },
+      { id: 69, cat: 'books', q: 'Arthashastra', a: 'Chanakya' },
+      { id: 70, cat: 'books', q: 'Panchatantra', a: 'Vishnu Sharma' },
+      { id: 71, cat: 'books', q: 'Gitanjali', a: 'Rabindranath Tagore' },
+      { id: 72, cat: 'books', q: 'Discovery of India', a: 'Jawaharlal Nehru' },
+      { id: 73, cat: 'books', q: 'Kitab-ul-Hind', a: 'Al-Biruni' },
+      { id: 74, cat: 'books', q: 'Geet Govind', a: 'Jayadev' },
+      { id: 75, cat: 'books', q: 'Kadambari', a: 'Banabhatta' },
+      { id: 76, cat: 'books', q: 'Wings of Fire', a: 'A. P. J. Abdul Kalam' },
+      { id: 77, cat: 'books', q: 'Republic', a: 'Plato' },
 
-      // Books & Authors (12)
-      { id: 77, cat: 'books', q: 'Mahabharata', a: 'Ved Vyas' },
-      { id: 78, cat: 'books', q: 'Buddhacharitam', a: 'Ashwaghosha' },
-      { id: 79, cat: 'books', q: 'Kadambari', a: 'Banabhatta' },
-      { id: 80, cat: 'books', q: 'Sur Sagar', a: 'Surdas' },
-      { id: 81, cat: 'books', q: 'Bijak', a: 'Kabirdas' },
-      { id: 82, cat: 'books', q: 'Kitab-ul-Hind', a: 'Al-Biruni' },
-      { id: 83, cat: 'books', q: 'Panchatantra', a: 'Pt. Vishnu Sharma' },
-      { id: 84, cat: 'books', q: 'Arthashastra', a: 'Chanakya' },
-      { id: 85, cat: 'books', q: 'Geet Govind', a: 'Jayadev' },
-      { id: 86, cat: 'books', q: 'Gora', a: 'Rabindranath Tagore' },
-      { id: 87, cat: 'books', q: 'Politics', a: 'Aristotle' },
-      { id: 88, cat: 'books', q: 'Republic', a: 'Plato' },
+      // 7. Geography & World GK (10)
+      { id: 78, cat: 'geo', q: 'Largest freshwater lake in India', a: 'Wular Lake' },
+      { id: 79, cat: 'geo', q: 'Largest state of India by area', a: 'Rajasthan' },
+      { id: 80, cat: 'geo', q: 'Smallest state of India by area', a: 'Goa' },
+      { id: 81, cat: 'geo', q: 'Longest river in the world', a: 'Nile' },
+      { id: 82, cat: 'geo', q: 'Largest desert in the world (hot)', a: 'Sahara' },
+      { id: 83, cat: 'geo', q: 'Deepest ocean in the world', a: 'Pacific Ocean' },
+      { id: 84, cat: 'geo', q: 'Country known as the Land of the Rising Sun', a: 'Japan' },
+      { id: 85, cat: 'geo', q: 'Highest mountain peak in the world', a: 'Mount Everest' },
+      { id: 86, cat: 'geo', q: 'Longest beach in India', a: 'Marina Beach' },
+      { id: 87, cat: 'geo', q: 'Largest desert in India', a: 'Thar Desert' },
 
-      // Folk Dances (8)
-      { id: 89, cat: 'dances', q: 'Folk dance of Rajasthan', a: 'Gher Ghoomar' },
-      { id: 90, cat: 'dances', q: 'Folk dance of Haryana', a: 'Khoria' },
-      { id: 91, cat: 'dances', q: 'Folk dance of Gujarat', a: 'Dandiya Ras' },
-      { id: 92, cat: 'dances', q: 'Folk dance of Maharashtra', a: 'Lavani' },
-      { id: 93, cat: 'dances', q: 'Folk dance of Assam', a: 'Bihu' },
-      { id: 94, cat: 'dances', q: 'Folk dance of Himachal Pradesh', a: 'Nati' },
-      { id: 95, cat: 'dances', q: 'Folk dance of Punjab', a: 'Bhangra' },
-      { id: 96, cat: 'dances', q: 'Folk dance of Mizoram', a: 'Cheraw' }
+      // 8. Science & Inventions (9)
+      { id: 88, cat: 'science', q: 'Chemical symbol of Gold', a: 'Au' },
+      { id: 89, cat: 'science', q: 'Planet known as the Red Planet', a: 'Mars' },
+      { id: 90, cat: 'science', q: 'Inventor of the Telephone', a: 'Alexander Graham Bell' },
+      { id: 91, cat: 'science', q: 'Powerhouse of the cell', a: 'Mitochondria' },
+      { id: 92, cat: 'science', q: 'Hardest natural substance on Earth', a: 'Diamond' },
+      { id: 93, cat: 'science', q: 'Gas most abundant in Earth\'s atmosphere', a: 'Nitrogen' },
+      { id: 94, cat: 'science', q: 'Vitamin produced when skin is exposed to sunlight', a: 'Vitamin D' },
+      { id: 95, cat: 'science', q: 'Scientist who formulated the laws of motion', a: 'Isaac Newton' },
+      { id: 96, cat: 'science', q: 'SI unit of electric current', a: 'Ampere' }
     ];
 
-    // ==================== 2. STATE & HELPERS ====================
+    // ==================== 3. GLOBAL STATE ====================
     let soundEnabled = true;
     let masteredIds = new Set();
     try {
-      const saved = JSON.parse(localStorage.getItem('gk_mastered') || '[]');
+      const saved = JSON.parse(localStorage.getItem('gk_hub_mastered') || '[]');
       if (Array.isArray(saved)) masteredIds = new Set(saved);
     } catch (e) {}
 
-    let quizItems = [];
-    let quizChecks = {}; // idx -> 'correct' | 'wrong'
-    let quizAnswersShownAll = false;
-    let activeRecognition = null;
+    const selectedCat = {
+      quiz: 'all',
+      cards: 'all',
+      match: 'musicians',
+      notes: 'all'
+    };
 
+    // Quiz state
+    let quizItems = [];
+    let quizStatus = {};
+    let quizRevealed = {};
+    let quizShowAll = false;
+    let activeRec = null;
+    let activeRecIdx = null;
+
+    // Flashcards state
     let fcItems = [];
     let fcIndex = 0;
     let fcFlipped = false;
 
+    // Match state
     let matchPairs = [];
-    let matchSelectedLeft = null;
-    let matchSelectedRight = null;
-    let matchMatchedCount = 0;
-    let matchMoves = 0;
+    let matchSelA = null;
+    let matchSelB = null;
+    let matchMatched = 0;
+    let matchWrong = 0;
     let matchSeconds = 0;
-    let matchTimerId = null;
+    let matchTimer = null;
 
+    // Notes state
     let notesHideAnswers = false;
+    let notesIndividualShown = new Set();
 
+    // ==================== 4. UTILITIES ====================
     function saveMastered() {
       try {
-        localStorage.setItem('gk_mastered', JSON.stringify(Array.from(masteredIds)));
+        localStorage.setItem('gk_hub_mastered', JSON.stringify(Array.from(masteredIds)));
       } catch (e) {}
-      updateDashboardStats();
+      renderDashboard();
     }
 
-    function shuffleArray(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return a;
+      return copy;
     }
 
-    function playTone(freq, duration = 0.12) {
+    function playChime(freq, duration = 0.12) {
       if (!soundEnabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.frequency.value = freq;
         osc.type = 'sine';
+        osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.08, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
         osc.connect(gain);
@@ -459,43 +571,38 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
-      showToast(soundEnabled ? 'Sound enabled' : 'Sound muted');
+      document.getElementById('btn-sound').innerHTML = soundEnabled ? SVG.soundOn : SVG.soundOff;
+      showToast(soundEnabled ? 'Sound effects ON' : 'Sound effects OFF');
     }
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
-      document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
-      try { localStorage.setItem('gk_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      document.getElementById('btn-theme').innerHTML = isDark ? SVG.sun : SVG.moon;
+      try { localStorage.setItem('gk_hub_theme', isDark ? 'dark' : 'light'); } catch (e) {}
     }
 
-    function normalizeText(str) {
-      return (str || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+    function normalize(str) {
+      return (str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    function isAnswerMatch(spoken, expected) {
-      const s = normalizeText(spoken);
-      const e = normalizeText(expected);
+    function isTranscriptMatch(spoken, expected) {
+      const s = normalize(spoken);
+      const e = normalize(expected);
       if (!s) return false;
       if (s === e || s.includes(e) || e.includes(s)) return true;
-      // Split by "/" or "," for multi-part answers like "Telangana / Andhra Pradesh"
-      const parts = expected.split(/[\/,]/).map(p => normalizeText(p)).filter(Boolean);
+      const parts = expected.split(/[\/,&]/).map(p => normalize(p)).filter(Boolean);
       for (const p of parts) {
-        if (s.includes(p) || p.includes(s)) return true;
+        if (p.length >= 2 && (s.includes(p) || p.includes(s))) return true;
       }
       const sWords = s.split(' ').filter(w => w.length > 2);
       const eWords = e.split(' ').filter(w => w.length > 2);
@@ -503,571 +610,779 @@
       return false;
     }
 
-    // ==================== 3. NAVIGATION & DASHBOARD ====================
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-      const active = document.getElementById(`tab-${tabName}`);
-      if (active) active.classList.remove('hidden');
+    // ==================== 5. CUSTOM SOLID DROPDOWNS ====================
+    function buildDropdown(containerId, options, currentVal, onSelect) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.className = isActive
-          ? 'nav-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition'
-          : 'nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      const activeOpt = options.find(o => o.value === currentVal) || options[0];
+
+      container.innerHTML = `
+        <div class="relative w-full min-w-0 max-w-full" data-dd-root="${containerId}">
+          <button type="button" class="dd-trigger w-full min-w-0 max-w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <span class="dd-label truncate">${activeOpt.label}</span>
+            <span class="dd-chevron">${SVG.chevron}</span>
+          </button>
+          <div class="dd-menu hidden dropdown-menu-anim absolute left-0 mt-2 z-50 w-64 max-w-[85vw] max-h-72 overflow-y-auto p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl shadow-slate-900/20 dark:shadow-black/60 space-y-0.5">
+            ${options.map(opt => {
+              const isSelected = opt.value === currentVal;
+              return `
+                <button type="button" data-val="${opt.value}" class="dd-opt w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold transition ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-700 dark:hover:text-indigo-300'
+                }">
+                  <span class="truncate">${opt.label}</span>
+                  ${isSelected ? SVG.check : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const root = container.querySelector('[data-dd-root]');
+      const trigger = root.querySelector('.dd-trigger');
+      const menu = root.querySelector('.dd-menu');
+      const chevron = root.querySelector('.dd-chevron svg');
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.classList.contains('hidden');
+        closeAllDropdowns();
+        if (!isOpen) {
+          menu.classList.remove('hidden');
+          if (chevron) chevron.style.transform = 'rotate(180deg)';
+        }
       });
 
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.className = isActive
-          ? 'mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-bold text-indigo-600 dark:text-indigo-400'
-          : 'mobile-nav-btn flex flex-col items-center justify-center text-[11px] font-medium text-slate-500 dark:text-slate-400';
-      });
-
-      if (tabName === 'quiz' && quizItems.length === 0) initQuiz();
-      if (tabName === 'flashcards' && fcItems.length === 0) initFlashcards();
-      if (tabName === 'match' && matchPairs.length === 0) initMatchGame();
-      if (tabName === 'notes') renderNotes();
-    }
-
-    function openTopicInQuiz(catId) {
-      document.getElementById('quiz-category').value = catId;
-      switchTab('quiz');
-      initQuiz();
-    }
-
-    function populateSelects() {
-      ['quiz-category', 'fc-category', 'notes-category'].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-        CATEGORIES.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c.id;
-          opt.textContent = `${c.icon} ${c.name} (${c.count})`;
-          sel.appendChild(opt);
+      root.querySelectorAll('.dd-opt').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const val = btn.dataset.val;
+          closeAllDropdowns();
+          onSelect(val);
         });
       });
     }
 
-    function updateDashboardStats() {
-      const total = GK_DATA.length;
-      const mastered = masteredIds.size;
-      const pct = total ? Math.round((mastered / total) * 100) : 0;
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-mastered').textContent = mastered;
-      document.getElementById('stat-progress').textContent = `${pct}%`;
-      renderCategories();
+    function closeAllDropdowns() {
+      document.querySelectorAll('.dd-menu').forEach(m => m.classList.add('hidden'));
+      document.querySelectorAll('.dd-chevron svg').forEach(c => { c.style.transform = 'rotate(0deg)'; });
     }
 
-    function renderCategories() {
-      const grid = document.getElementById('category-grid');
-      if (!grid) return;
-      grid.innerHTML = CATEGORIES.map(c => {
-        const catItems = GK_DATA.filter(item => item.cat === c.id);
-        const done = catItems.filter(item => masteredIds.has(item.id)).length;
-        const pct = Math.round((done / catItems.length) * 100);
+    document.addEventListener('click', closeAllDropdowns);
+
+    function getTopicOptions(includeAll) {
+      const opts = [];
+      if (includeAll) {
+        opts.push({ value: 'all', label: `All Topics (${GK_DATA.length})` });
+      }
+      TOPICS.forEach(t => {
+        const count = GK_DATA.filter(q => q.cat === t.id).length;
+        opts.push({ value: t.id, label: `${t.name} (${count})` });
+      });
+      return opts;
+    }
+
+    function renderAllDropdowns() {
+      buildDropdown('dd-quiz-container', getTopicOptions(true), selectedCat.quiz, (val) => {
+        selectedCat.quiz = val;
+        renderAllDropdowns();
+        initQuiz();
+      });
+      buildDropdown('dd-cards-container', getTopicOptions(true), selectedCat.cards, (val) => {
+        selectedCat.cards = val;
+        renderAllDropdowns();
+        initFlashcards();
+      });
+      buildDropdown('dd-match-container', getTopicOptions(false), selectedCat.match, (val) => {
+        selectedCat.match = val;
+        renderAllDropdowns();
+        initMatchGame();
+      });
+      buildDropdown('dd-notes-container', getTopicOptions(true), selectedCat.notes, (val) => {
+        selectedCat.notes = val;
+        renderAllDropdowns();
+        renderNotes();
+      });
+    }
+
+    // ==================== 6. NAVIGATION ====================
+    function switchTab(tabId) {
+      stopActiveVoice();
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = 'desktop-nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition ' +
+          (active
+            ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = 'mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition ' +
+          (active
+            ? 'text-indigo-600 dark:text-indigo-400'
+            : 'text-slate-500 dark:text-slate-400');
+      });
+
+      if (tabId === 'home') renderDashboard();
+      if (tabId === 'quiz' && quizItems.length === 0) initQuiz();
+      if (tabId === 'cards' && fcItems.length === 0) initFlashcards();
+      if (tabId === 'match' && matchPairs.length === 0) initMatchGame();
+      if (tabId === 'notes') renderNotes();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTopicInQuiz(topicId) {
+      selectedCat.quiz = topicId;
+      renderAllDropdowns();
+      initQuiz();
+      switchTab('quiz');
+    }
+
+    // ==================== 7. HOME DASHBOARD ====================
+    function renderDashboard() {
+      const total = GK_DATA.length;
+      const mastered = masteredIds.size;
+      const pct = Math.round((mastered / total) * 100);
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-progress').textContent = pct + '%';
+
+      const grid = document.getElementById('topic-grid');
+      grid.innerHTML = TOPICS.map(t => {
+        const items = GK_DATA.filter(q => q.cat === t.id);
+        const done = items.filter(q => masteredIds.has(q.id)).length;
+        const barPct = items.length ? Math.round((done / items.length) * 100) : 0;
+
         return `
-          <button onclick="openTopicInQuiz('${c.id}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700 transition group">
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${c.color} text-white flex items-center justify-center text-xl shadow-sm">${c.icon}</div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${catItems.length} Qs</span>
+          <button onclick="openTopicInQuiz('${t.id}')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-4 shadow-sm shadow-slate-900/[0.04] hover:shadow-md hover:shadow-indigo-950/[0.08] transition flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${t.color} text-white flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition">
+                ${t.icon}
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300">${items.length} Qs</span>
             </div>
-            <div class="font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${c.name}</div>
-            <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r ${c.color} rounded-full transition-all" style="width:${pct}%"></div>
+            <div>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${t.name}</h4>
+              <div class="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span>${done} / ${items.length} mastered</span>
+                <span>${barPct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
+                <div class="h-full bg-gradient-to-r ${t.color} rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
+              </div>
             </div>
-            <div class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">${done}/${catItems.length} mastered</div>
           </button>
         `;
       }).join('');
     }
 
-    // ==================== 4. QUIZ MODE (Voice + Swipe + Wrap + Auto-hide) ====================
+    // ==================== 8. QUIZ MODE (ANSWER OVER BLANK + VOICE) ====================
     function initQuiz() {
-      const cat = document.getElementById('quiz-category').value;
-      const filtered = cat === 'all' ? GK_DATA : GK_DATA.filter(i => i.cat === cat);
-      quizItems = shuffleArray(filtered);
-      quizChecks = {};
-      quizAnswersShownAll = false;
-      document.getElementById('btn-toggle-all').textContent = 'Show All Answers';
-      updateQuizScoreUI();
-      renderQuizList();
-    }
-
-    function resetQuizChecks() {
-      quizChecks = {};
-      quizAnswersShownAll = false;
-      document.getElementById('btn-toggle-all').textContent = 'Show All Answers';
+      stopActiveVoice();
+      const cat = selectedCat.quiz;
+      const pool = cat === 'all' ? GK_DATA : GK_DATA.filter(q => q.cat === cat);
+      quizItems = shuffle(pool);
+      quizStatus = {};
+      quizRevealed = {};
+      quizShowAll = false;
+      document.getElementById('btn-quiz-show-all').textContent = 'Show All Answers';
       updateQuizScoreUI();
       renderQuizList();
     }
 
     function updateQuizScoreUI() {
-      const vals = Object.values(quizChecks);
-      const checked = vals.length;
+      const vals = Object.values(quizStatus);
       const correct = vals.filter(v => v === 'correct').length;
       const wrong = vals.filter(v => v === 'wrong').length;
-      document.getElementById('score-checked').textContent = checked;
-      document.getElementById('score-correct').textContent = correct;
-      document.getElementById('score-wrong').textContent = wrong;
+      document.getElementById('quiz-score-checked').textContent = vals.length;
+      document.getElementById('quiz-score-correct').textContent = correct;
+      document.getElementById('quiz-score-wrong').textContent = wrong;
+    }
+
+    function formatQuestionPrompt(item, idx, revealed) {
+      if (item.q.includes('____')) {
+        const blankHtml = revealed
+          ? `<span id="quiz-blank-${idx}" class="inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-b-2 border-indigo-500 font-extrabold">${item.a}</span>`
+          : `<span id="quiz-blank-${idx}" class="inline-block min-w-[3.5rem] px-2 py-0.5 mx-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200/80 dark:border-slate-700/60 text-center font-bold">____</span>`;
+        return item.q.replace('____', blankHtml);
+      }
+      return item.q;
     }
 
     function renderQuizList() {
       const list = document.getElementById('quiz-list');
-      if (!list) return;
       list.innerHTML = quizItems.map((item, idx) => {
-        const status = quizChecks[idx];
-        const borderCls = status === 'correct'
-          ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-700'
-          : status === 'wrong'
-          ? 'border-rose-400 bg-rose-50/70 dark:bg-rose-950/30 dark:border-rose-700'
-          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+        const isFillup = item.q.includes('____');
+        const revealed = quizShowAll || !!quizRevealed[idx];
+        const status = quizStatus[idx];
+        const isChecked = !!status;
+        const showActions = revealed && !isChecked;
+
+        let cardBorder = 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm shadow-slate-900/[0.04]';
+        if (status === 'correct') cardBorder = 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-sm';
+        if (status === 'wrong') cardBorder = 'border-rose-300 dark:border-rose-700 bg-rose-50/70 dark:bg-rose-950/30 shadow-sm';
 
         return `
-          <div id="quiz-card-${idx}" class="quiz-card border rounded-2xl p-3.5 sm:p-4 shadow-sm ${borderCls}">
-            <div onclick="listenAndCheckAnswer(${idx})" class="flex items-start gap-2.5 cursor-pointer">
-              <span class="shrink-0 w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold flex items-center justify-center mt-0.5">${idx + 1}</span>
-              <p class="flex-1 text-sm sm:text-base font-medium leading-snug break-words text-slate-800 dark:text-slate-100">${item.q}</p>
-              <span id="quiz-mic-${idx}" class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">🎤 Speak</span>
-            </div>
-
-            <!-- Inline Answer (revealed by swipe, voice check, or Show All) -->
-            <div id="quiz-ans-${idx}" class="${quizAnswersShownAll ? '' : 'hidden'} mt-2.5 pl-8">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-sm font-bold">
-                <span>Answer:</span> <span>${item.a}</span>
+          <div id="quiz-card-${idx}" class="quiz-card rounded-2xl p-4 border ${cardBorder} space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200/70 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <p id="quiz-prompt-${idx}" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed break-words">
+                  ${formatQuestionPrompt(item, idx, revealed)}
+                </p>
               </div>
+              <button id="quiz-mic-${idx}" onclick="event.stopPropagation(); toggleVoiceCheck(${idx})" aria-label="Speak Answer" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:border-indigo-600 hover:text-white transition">
+                ${SVG.mic}
+              </button>
             </div>
 
-            <!-- Feedback line from voice/type check -->
-            <div id="quiz-feedback-${idx}" class="hidden mt-2 pl-8 text-xs font-semibold"></div>
+            ${!isFillup ? `
+              <div id="quiz-ans-box-${idx}" class="${revealed ? '' : 'hidden'} pl-9">
+                <span class="inline-block px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200/70 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-200 text-xs sm:text-sm font-extrabold">
+                  Answer: ${item.a}
+                </span>
+              </div>
+            ` : ''}
 
-            <!-- Inline quick-type fallback (shown if mic is blocked/denied) -->
-            <div id="quiz-type-box-${idx}" class="hidden mt-2.5 pl-8 flex items-center gap-2">
-              <input id="quiz-type-input-${idx}" type="text" placeholder="Type answer to check..." class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') checkTypedAnswer(${idx})" />
-              <button onclick="checkTypedAnswer(${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Check</button>
-            </div>
+            <div id="quiz-feedback-${idx}" class="hidden pl-9 text-xs font-bold flex items-center gap-1.5"></div>
 
-            <!-- Self-check buttons (auto-hide after checked) -->
-            <div id="quiz-actions-${idx}" class="${(!status && quizAnswersShownAll) ? '' : 'hidden'} mt-2.5 pl-8 flex flex-wrap items-center gap-2">
-              <span class="text-[11px] text-slate-400 font-medium">Mark:</span>
-              <button onclick="markQuizAnswer(${idx}, 'correct')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 hover:bg-emerald-200 transition">Correct ✓</button>
-              <button onclick="markQuizAnswer(${idx}, 'wrong')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 hover:bg-rose-200 transition">Wrong ✗</button>
+            <div id="quiz-actions-${idx}" class="${showActions ? 'flex' : 'hidden'} items-center gap-2 pl-9 pt-0.5">
+              <button onclick="event.stopPropagation(); markQuizAnswer(${idx}, 'correct')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">
+                ${SVG.check}
+                <span>Correct</span>
+              </button>
+              <button onclick="event.stopPropagation(); markQuizAnswer(${idx}, 'wrong')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
+                ${SVG.cross}
+                <span>Wrong</span>
+              </button>
             </div>
           </div>
         `;
       }).join('');
 
-      attachSwipeHandlers();
+      attachQuizSwipeListeners();
     }
 
-    function attachSwipeHandlers() {
-      quizItems.forEach((_, idx) => {
-        const card = document.getElementById(`quiz-card-${idx}`);
+    function attachQuizSwipeListeners() {
+      quizItems.forEach((item, idx) => {
+        const card = document.getElementById('quiz-card-' + idx);
         if (!card) return;
         let startX = 0;
-        let deltaX = 0;
-        let dragging = false;
+        let startY = 0;
 
-        const onStart = (x) => { startX = x; deltaX = 0; dragging = true; };
-        const onMove = (x) => {
-          if (!dragging) return;
-          deltaX = x - startX;
-          if (Math.abs(deltaX) > 10) {
-            card.style.transform = `translateX(${Math.max(-60, Math.min(60, deltaX * 0.5))}px)`;
-          }
-        };
-        const onEnd = () => {
-          if (!dragging) return;
-          dragging = false;
-          card.style.transform = '';
-          if (Math.abs(deltaX) > 45) {
+        card.addEventListener('touchstart', (e) => {
+          startX = e.changedTouches[0].clientX;
+          startY = e.changedTouches[0].clientY;
+        }, { passive: true });
+
+        card.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
             toggleQuizAnswer(idx);
           }
-          deltaX = 0;
-        };
-
-        card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
-        card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
-        card.addEventListener('touchend', onEnd);
+        }, { passive: true });
       });
     }
 
     function toggleQuizAnswer(idx) {
-      const ansEl = document.getElementById(`quiz-ans-${idx}`);
-      const actionsEl = document.getElementById(`quiz-actions-${idx}`);
-      if (!ansEl) return;
-      const willShow = ansEl.classList.contains('hidden');
-      ansEl.classList.toggle('hidden', !willShow);
-      if (actionsEl && !quizChecks[idx]) {
-        actionsEl.classList.toggle('hidden', !willShow);
-      }
-      playTone(willShow ? 520 : 380, 0.08);
+      quizRevealed[idx] = !quizRevealed[idx];
+      updateQuizCardVisual(idx);
+      playChime(520, 0.08);
     }
 
-    function toggleShowAllAnswers() {
-      quizAnswersShownAll = !quizAnswersShownAll;
-      document.getElementById('btn-toggle-all').textContent = quizAnswersShownAll ? 'Hide All Answers' : 'Show All Answers';
-      quizItems.forEach((_, idx) => {
-        const ansEl = document.getElementById(`quiz-ans-${idx}`);
-        const actionsEl = document.getElementById(`quiz-actions-${idx}`);
-        if (ansEl) ansEl.classList.toggle('hidden', !quizAnswersShownAll);
-        if (actionsEl) {
-          actionsEl.classList.toggle('hidden', !quizAnswersShownAll || !!quizChecks[idx]);
+    function updateQuizCardVisual(idx) {
+      const item = quizItems[idx];
+      if (!item) return;
+      const revealed = quizShowAll || !!quizRevealed[idx];
+      const promptEl = document.getElementById('quiz-prompt-' + idx);
+      if (promptEl) {
+        promptEl.innerHTML = formatQuestionPrompt(item, idx, revealed);
+      }
+      const ansBox = document.getElementById('quiz-ans-box-' + idx);
+      if (ansBox) {
+        ansBox.classList.toggle('hidden', !revealed);
+      }
+      const card = document.getElementById('quiz-card-' + idx);
+      if (card) {
+        const status = quizStatus[idx];
+        card.classList.remove(
+          'border-slate-200/90', 'dark:border-slate-800', 'bg-white', 'dark:bg-slate-900',
+          'border-emerald-300', 'dark:border-emerald-700', 'bg-emerald-50/70', 'dark:bg-emerald-950/30',
+          'border-rose-300', 'dark:border-rose-700', 'bg-rose-50/70', 'dark:bg-rose-950/30'
+        );
+        if (status === 'correct') {
+          card.classList.add('border-emerald-300', 'dark:border-emerald-700', 'bg-emerald-50/70', 'dark:bg-emerald-950/30');
+        } else if (status === 'wrong') {
+          card.classList.add('border-rose-300', 'dark:border-rose-700', 'bg-rose-50/70', 'dark:bg-rose-950/30');
+        } else {
+          card.classList.add('border-slate-200/90', 'dark:border-slate-800', 'bg-white', 'dark:bg-slate-900');
         }
+      }
+      const actions = document.getElementById('quiz-actions-' + idx);
+      if (actions) {
+        const showActions = revealed && !quizStatus[idx];
+        actions.classList.toggle('hidden', !showActions);
+        actions.classList.toggle('flex', showActions);
+      }
+    }
+
+    function toggleShowAllQuizAnswers() {
+      quizShowAll = !quizShowAll;
+      document.getElementById('btn-quiz-show-all').textContent = quizShowAll ? 'Hide All Answers' : 'Show All Answers';
+      quizItems.forEach((_, idx) => {
+        quizRevealed[idx] = quizShowAll;
+        updateQuizCardVisual(idx);
       });
     }
 
     function markQuizAnswer(idx, status) {
-      quizChecks[idx] = status;
       const item = quizItems[idx];
+      if (!item) return;
+      quizStatus[idx] = status;
+      quizRevealed[idx] = true;
       if (status === 'correct') {
         masteredIds.add(item.id);
-        playTone(660, 0.12);
+        playChime(680, 0.14);
       } else {
-        masteredIds.delete(item.id);
-        playTone(260, 0.16);
+        playChime(280, 0.14);
       }
       saveMastered();
       updateQuizScoreUI();
-
-      const card = document.getElementById(`quiz-card-${idx}`);
-      if (card) {
-        card.className = status === 'correct'
-          ? 'quiz-card border rounded-2xl p-3.5 sm:p-4 shadow-sm border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-700'
-          : 'quiz-card border rounded-2xl p-3.5 sm:p-4 shadow-sm border-rose-400 bg-rose-50/70 dark:bg-rose-950/30 dark:border-rose-700';
-      }
-      // Hide Correct/Wrong buttons after check
-      const actionsEl = document.getElementById(`quiz-actions-${idx}`);
-      if (actionsEl) actionsEl.classList.add('hidden');
-      // Hide type answer box and check button after check
-      const typeBox = document.getElementById(`quiz-type-box-${idx}`);
-      if (typeBox) typeBox.classList.add('hidden');
-      const ansEl = document.getElementById(`quiz-ans-${idx}`);
-      if (ansEl) ansEl.classList.remove('hidden');
+      updateQuizCardVisual(idx);
     }
 
-    function checkTypedAnswer(idx) {
-      const input = document.getElementById(`quiz-type-input-${idx}`);
-      if (!input) return;
-      const val = input.value.trim();
-      if (!val) {
-        showToast('Please type an answer first.');
+    function setMicBtnState(idx, listening) {
+      const btn = document.getElementById('quiz-mic-' + idx);
+      if (!btn) return;
+      if (listening) {
+        btn.className = 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 border border-indigo-600 text-white shadow-md shadow-indigo-600/30 listening-pulse transition';
+        btn.setAttribute('aria-label', 'Pause Listening');
+        btn.innerHTML = SVG.pause;
+      } else {
+        btn.className = 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:border-indigo-600 hover:text-white transition';
+        btn.setAttribute('aria-label', 'Speak Answer');
+        btn.innerHTML = SVG.mic;
+      }
+    }
+
+    function stopActiveVoice() {
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+      if (activeRecIdx !== null) {
+        setMicBtnState(activeRecIdx, false);
+        activeRecIdx = null;
+      }
+    }
+
+    function toggleVoiceCheck(idx) {
+      if (activeRecIdx === idx) {
+        stopActiveVoice();
         return;
       }
-      const item = quizItems[idx];
-      const ok = isAnswerMatch(val, item.a);
-      const fb = document.getElementById(`quiz-feedback-${idx}`);
-      if (fb) {
-        fb.classList.remove('hidden');
-        fb.className = ok
-          ? 'mt-2 pl-8 text-xs font-bold text-emerald-700 dark:text-emerald-300'
-          : 'mt-2 pl-8 text-xs font-bold text-rose-700 dark:text-rose-300';
-        fb.textContent = ok ? `✓ You typed: "${val}" — Correct!` : `✗ You typed: "${val}" — Not quite.`;
-      }
-      const typeBox = document.getElementById(`quiz-type-box-${idx}`);
-      if (typeBox) typeBox.classList.add('hidden');
-      markQuizAnswer(idx, ok ? 'correct' : 'wrong');
-    }
+      stopActiveVoice();
 
-    function listenAndCheckAnswer(idx) {
-      const item = quizItems[idx];
-      const micBadge = document.getElementById(`quiz-mic-${idx}`);
-      const fb = document.getElementById(`quiz-feedback-${idx}`);
-      const typeBox = document.getElementById(`quiz-type-box-${idx}`);
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-
       if (!SpeechRec) {
-        if (typeBox) typeBox.classList.remove('hidden');
-        if (fb) {
-          fb.classList.remove('hidden');
-          fb.className = 'mt-2 pl-8 text-xs font-semibold text-amber-600 dark:text-amber-400';
-          fb.textContent = 'Voice recognition not supported here. Type your answer below!';
-        }
+        showToast('Voice recognition is not supported on this browser.');
         return;
       }
 
-      if (activeRecognition) {
-        try { activeRecognition.stop(); } catch (e) {}
-      }
+      const item = quizItems[idx];
+      const fb = document.getElementById('quiz-feedback-' + idx);
 
       try {
         const rec = new SpeechRec();
-        activeRecognition = rec;
         rec.lang = 'en-IN';
         rec.interimResults = false;
-        rec.maxAlternatives = 1;
+        rec.maxAlternatives = 3;
 
-        if (micBadge) {
-          micBadge.textContent = '🔴 Listening...';
-          micBadge.classList.add('listening-pulse', 'bg-rose-100', 'text-rose-700');
+        activeRec = rec;
+        activeRecIdx = idx;
+        setMicBtnState(idx, true);
+
+        if (fb) {
+          fb.className = 'pl-9 text-xs font-bold flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400';
+          fb.innerHTML = 'Listening...';
         }
 
         rec.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
-          const ok = isAnswerMatch(transcript, item.a);
-          if (fb) {
-            fb.classList.remove('hidden');
-            fb.className = ok
-              ? 'mt-2 pl-8 text-xs font-bold text-emerald-700 dark:text-emerald-300'
-              : 'mt-2 pl-8 text-xs font-bold text-rose-700 dark:text-rose-300';
-            fb.textContent = ok
-              ? `✓ Heard: "${transcript}" — Correct!`
-              : `✗ Heard: "${transcript}" — Not quite.`;
+          const transcripts = [];
+          for (let i = 0; i < event.results[0].length; i++) {
+            transcripts.push(event.results[0][i].transcript);
           }
-          markQuizAnswer(idx, ok ? 'correct' : 'wrong');
+          const primary = transcripts[0] || '';
+          const matched = transcripts.some(t => isTranscriptMatch(t, item.a));
+
+          if (matched) {
+            if (fb) {
+              fb.className = 'pl-9 text-xs font-bold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400';
+              fb.innerHTML = SVG.check + `<span>Heard "${primary}" &mdash; Correct!</span>`;
+            }
+            markQuizAnswer(idx, 'correct');
+          } else {
+            if (fb) {
+              fb.className = 'pl-9 text-xs font-bold flex items-center gap-1.5 text-rose-600 dark:text-rose-400';
+              fb.innerHTML = SVG.cross + `<span>Heard "${primary}" &mdash; Answer: ${item.a}</span>`;
+            }
+            markQuizAnswer(idx, 'wrong');
+          }
         };
 
         rec.onerror = (event) => {
-          if (typeBox) typeBox.classList.remove('hidden');
-          if (fb) {
-            fb.classList.remove('hidden');
-            fb.className = 'mt-2 pl-8 text-xs font-semibold text-amber-600 dark:text-amber-400';
-            fb.textContent = event.error === 'not-allowed'
-              ? 'Mic blocked in Preview frame. Open HTML in browser for mic, or type below:'
-              : `Voice error (${event.error}). Type your answer below:`;
+          if (event.error === 'aborted') {
+            if (fb && !quizStatus[idx]) fb.classList.add('hidden');
+            return;
+          }
+          if (fb && !quizStatus[idx]) {
+            fb.className = 'pl-9 text-xs font-bold flex items-center gap-1.5 text-amber-600 dark:text-amber-400';
+            fb.innerHTML = 'Could not hear clearly. Tap mic to try again.';
           }
         };
 
         rec.onend = () => {
-          activeRecognition = null;
-          if (micBadge) {
-            micBadge.textContent = '🎤 Speak';
-            micBadge.classList.remove('listening-pulse', 'bg-rose-100', 'text-rose-700');
+          if (activeRecIdx === idx) {
+            setMicBtnState(idx, false);
+            activeRec = null;
+            activeRecIdx = null;
           }
         };
 
         rec.start();
-      } catch (err) {
-        if (typeBox) typeBox.classList.remove('hidden');
-        showToast('Could not start microphone. You can type your answer below.');
+      } catch (e) {
+        stopActiveVoice();
+        showToast('Could not start microphone.');
       }
     }
 
-    // ==================== 5. FLASHCARDS MODE ====================
+    // ==================== 9. FLASHCARDS (NO ANSWER FLASH ON SWIPE) ====================
     function initFlashcards() {
-      const cat = document.getElementById('fc-category').value;
-      fcItems = cat === 'all' ? GK_DATA.slice() : GK_DATA.filter(i => i.cat === cat);
+      const cat = selectedCat.cards;
+      const pool = cat === 'all' ? GK_DATA : GK_DATA.filter(q => q.cat === cat);
+      fcItems = pool.slice();
       fcIndex = 0;
-      fcFlipped = false;
+      resetFlashcardInstant();
       renderFlashcard();
     }
 
     function shuffleFlashcards() {
-      fcItems = shuffleArray(fcItems);
+      fcItems = shuffle(fcItems);
       fcIndex = 0;
-      fcFlipped = false;
+      resetFlashcardInstant();
       renderFlashcard();
+      playChime(580, 0.08);
+    }
+
+    function resetFlashcardInstant() {
+      const card = document.getElementById('fc-card');
+      fcFlipped = false;
+      if (card) {
+        card.style.transition = 'none';
+        card.classList.remove('rotate-y-180');
+        void card.offsetWidth;
+        card.style.transition = '';
+      }
     }
 
     function renderFlashcard() {
       if (!fcItems.length) return;
       const item = fcItems[fcIndex];
-      const catObj = CATEGORIES.find(c => c.id === item.cat);
-      document.getElementById('fc-topic').textContent = catObj ? `${catObj.icon} ${catObj.name}` : item.cat;
+      const topic = TOPICS.find(t => t.id === item.cat);
+      document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcItems.length}`;
+      document.getElementById('fc-topic-badge').textContent = topic ? topic.name : 'General';
       document.getElementById('fc-question').textContent = item.q;
       document.getElementById('fc-answer').textContent = item.a;
-      document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcItems.length}`;
-      const inner = document.getElementById('flashcard-inner');
-      inner.classList.toggle('rotate-y-180', fcFlipped);
     }
 
     function flipFlashcard() {
+      const card = document.getElementById('fc-card');
       fcFlipped = !fcFlipped;
-      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', fcFlipped);
-      playTone(fcFlipped ? 520 : 400, 0.06);
+      card.classList.toggle('rotate-y-180', fcFlipped);
+      playChime(fcFlipped ? 620 : 480, 0.08);
     }
 
     function nextFlashcard() {
+      if (!fcItems.length) return;
       fcIndex = (fcIndex + 1) % fcItems.length;
-      if (fcFlipped) {
-        fcFlipped = false;
-        const inner = document.getElementById('flashcard-inner');
-        inner.style.transition = 'none';
-        inner.classList.remove('rotate-y-180');
-        void inner.offsetWidth; // Force reflow so flip resets instantly
-        inner.style.transition = '';
-      }
+      resetFlashcardInstant();
       renderFlashcard();
+      playChime(540, 0.07);
     }
 
     function prevFlashcard() {
+      if (!fcItems.length) return;
       fcIndex = (fcIndex - 1 + fcItems.length) % fcItems.length;
-      if (fcFlipped) {
-        fcFlipped = false;
-        const inner = document.getElementById('flashcard-inner');
-        inner.style.transition = 'none';
-        inner.classList.remove('rotate-y-180');
-        void inner.offsetWidth; // Force reflow so flip resets instantly
-        inner.style.transition = '';
-      }
+      resetFlashcardInstant();
       renderFlashcard();
+      playChime(460, 0.07);
     }
 
-    function prevFlashcard() {
-      fcIndex = (fcIndex - 1 + fcItems.length) % fcItems.length;
-      fcFlipped = false;
-      renderFlashcard();
+    function setupFlashcardGestures() {
+      const card = document.getElementById('fc-card');
+      if (!card) return;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+
+      card.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].clientX;
+        startY = e.changedTouches[0].clientY;
+        moved = false;
+      }, { passive: true });
+
+      card.addEventListener('touchmove', (e) => {
+        const dx = Math.abs(e.changedTouches[0].clientX - startX);
+        if (dx > 12) moved = true;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) nextFlashcard();
+          else prevFlashcard();
+          e.preventDefault();
+        } else if (!moved) {
+          flipFlashcard();
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      card.addEventListener('click', (e) => {
+        if (e.pointerType === 'touch') return;
+        flipFlashcard();
+      });
     }
 
-    function markFlashcard(isMastered) {
-      const item = fcItems[fcIndex];
-      if (!item) return;
-      if (isMastered) {
-        masteredIds.add(item.id);
-        playTone(660, 0.1);
-      } else {
-        masteredIds.delete(item.id);
-        playTone(280, 0.1);
-      }
-      saveMastered();
-      nextFlashcard();
-    }
-
-    // ==================== 6. MATCH GAME MODE ====================
+    // ==================== 10. MATCH GAME (HORIZONTAL SLIDE) ====================
     function initMatchGame() {
-      clearInterval(matchTimerId);
-      const cat = document.getElementById('match-category').value;
-      matchPairs = shuffleArray(GK_DATA.filter(i => i.cat === cat)).slice(0, 8);
-      matchSelectedLeft = null;
-      matchSelectedRight = null;
-      matchMatchedCount = 0;
-      matchMoves = 0;
+      clearInterval(matchTimer);
+      const cat = selectedCat.match;
+      const pool = GK_DATA.filter(q => q.cat === cat);
+
+      // Include all questions of the selected topic set
+      matchPairs = shuffle(pool);
+      matchSelA = null;
+      matchSelB = null;
+      matchMatched = 0;
+      matchWrong = 0;
       matchSeconds = 0;
 
-      document.getElementById('match-status').classList.add('hidden');
-      document.getElementById('match-moves').textContent = '0';
+      document.getElementById('match-banner').classList.add('hidden');
       document.getElementById('match-timer').textContent = '0s';
-      document.getElementById('match-count').textContent = `0/${matchPairs.length}`;
+      document.getElementById('match-wrong').textContent = '0';
+      document.getElementById('match-progress').textContent = `0 / ${matchPairs.length}`;
 
-      matchTimerId = setInterval(() => {
+      const colA = document.getElementById('match-col-a');
+      const colB = document.getElementById('match-col-b');
+
+      colA.innerHTML = matchPairs.map(item => `
+        <button id="match-a-${item.id}" onclick="selectMatchItem('a', ${item.id})" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 shadow-sm shadow-slate-900/[0.03] transition">
+          ${item.q}
+        </button>
+      `).join('');
+
+      colB.innerHTML = shuffle(matchPairs).map(item => `
+        <button id="match-b-${item.id}" onclick="selectMatchItem('b', ${item.id})" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 shadow-sm shadow-slate-900/[0.03] transition">
+          ${item.a}
+        </button>
+      `).join('');
+
+      slideMatchColumn(0);
+
+      matchTimer = setInterval(() => {
         matchSeconds++;
-        document.getElementById('match-timer').textContent = `${matchSeconds}s`;
+        document.getElementById('match-timer').textContent = matchSeconds + 's';
       }, 1000);
-
-      const leftList = shuffleArray(matchPairs);
-      const rightList = shuffleArray(matchPairs);
-
-      document.getElementById('match-left').innerHTML = leftList.map(p => `
-        <button data-id="${p.id}" onclick="selectMatch('left', ${p.id}, this)" class="match-left-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-semibold transition">${p.q}</button>
-      `).join('');
-
-      document.getElementById('match-right').innerHTML = rightList.map(p => `
-        <button data-id="${p.id}" onclick="selectMatch('right', ${p.id}, this)" class="match-right-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-semibold transition">${p.a}</button>
-      `).join('');
     }
 
-    function selectMatch(side, id, btn) {
-      if (btn.disabled) return;
-      if (side === 'left') {
-        document.querySelectorAll('.match-left-btn').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50'));
-        matchSelectedLeft = { id, btn };
-      } else {
-        document.querySelectorAll('.match-right-btn').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50'));
-        matchSelectedRight = { id, btn };
+    function slideMatchColumn(colIdx) {
+      const slider = document.getElementById('match-slider');
+      if (!slider) return;
+      if (window.innerWidth < 768) {
+        slider.scrollTo({ left: colIdx * slider.clientWidth, behavior: 'smooth' });
       }
-      btn.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+      updateMatchPills(colIdx);
+    }
 
-      if (matchSelectedLeft && matchSelectedRight) {
-        matchMoves++;
-        document.getElementById('match-moves').textContent = matchMoves;
-        const l = matchSelectedLeft;
-        const r = matchSelectedRight;
-        matchSelectedLeft = null;
-        matchSelectedRight = null;
+    function updateMatchPills(activeCol) {
+      const pillA = document.getElementById('pill-col-a');
+      const pillB = document.getElementById('pill-col-b');
+      if (!pillA || !pillB) return;
+      if (activeCol === 0) {
+        pillA.className = 'flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
+        pillB.className = 'flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-400';
+      } else {
+        pillB.className = 'flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
+        pillA.className = 'flex-1 py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-400';
+      }
+    }
 
-        if (l.id === r.id) {
-          l.btn.disabled = true;
-          r.btn.disabled = true;
-          l.btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-400 text-emerald-800 dark:text-emerald-200 text-sm font-bold opacity-80';
-          r.btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-400 text-emerald-800 dark:text-emerald-200 text-sm font-bold opacity-80';
-          matchMatchedCount++;
-          document.getElementById('match-count').textContent = `${matchMatchedCount}/${matchPairs.length}`;
-          playTone(660, 0.12);
-          if (matchMatchedCount === matchPairs.length) {
-            clearInterval(matchTimerId);
-            const st = document.getElementById('match-status');
-            st.classList.remove('hidden');
-            st.textContent = `🎉 Completed in ${matchSeconds}s with ${matchMoves} moves!`;
+    function selectMatchItem(side, id) {
+      const btn = document.getElementById(`match-${side}-${id}`);
+      if (!btn || btn.disabled) return;
+
+      if (side === 'a') {
+        if (matchSelA !== null) {
+          const prev = document.getElementById(`match-a-${matchSelA}`);
+          if (prev && !prev.disabled) prev.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+        }
+        matchSelA = id;
+        btn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+        if (matchSelB === null && window.innerWidth < 768) {
+          slideMatchColumn(1);
+        }
+      } else {
+        if (matchSelB !== null) {
+          const prev = document.getElementById(`match-b-${matchSelB}`);
+          if (prev && !prev.disabled) prev.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+        }
+        matchSelB = id;
+        btn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+      }
+
+      if (matchSelA !== null && matchSelB !== null) {
+        const btnA = document.getElementById(`match-a-${matchSelA}`);
+        const btnB = document.getElementById(`match-b-${matchSelB}`);
+        const itemA = matchPairs.find(p => p.id === matchSelA);
+        const itemB = matchPairs.find(p => p.id === matchSelB);
+        const isCorrectMatch = !!(itemA && itemB && itemA.a === itemB.a);
+
+        if (isCorrectMatch) {
+          playChime(700, 0.14);
+          [btnA, btnB].forEach(el => {
+            el.disabled = true;
+            el.className = 'w-full text-left p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-700 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200 opacity-75 transition';
+          });
+          masteredIds.add(matchSelA);
+          saveMastered();
+          matchMatched++;
+          document.getElementById('match-progress').textContent = `${matchMatched} / ${matchPairs.length}`;
+
+          if (matchMatched === matchPairs.length) {
+            clearInterval(matchTimer);
+            const banner = document.getElementById('match-banner');
+            banner.innerHTML = SVG.trophy + `<span>All ${matchPairs.length} matched in ${matchSeconds}s (${matchWrong} wrong)!</span>`;
+            banner.classList.remove('hidden');
+            playChime(880, 0.25);
+          } else if (window.innerWidth < 768) {
+            setTimeout(() => slideMatchColumn(0), 260);
           }
         } else {
-          playTone(250, 0.15);
-          setTimeout(() => {
-            l.btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
-            r.btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
-          }, 300);
+          playChime(260, 0.14);
+          matchWrong++;
+          document.getElementById('match-wrong').textContent = matchWrong;
+          [btnA, btnB].forEach(el => {
+            el.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/50');
+            el.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+            setTimeout(() => {
+              el.classList.remove('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+            }, 420);
+          });
+          if (window.innerWidth < 768) {
+            setTimeout(() => slideMatchColumn(0), 440);
+          }
         }
+        matchSelA = null;
+        matchSelB = null;
       }
     }
 
-    // ==================== 7. STUDY NOTES MODE ====================
+    // ==================== 11. STUDY NOTES ====================
     function toggleNotesAnswers() {
       notesHideAnswers = !notesHideAnswers;
-      document.getElementById('notes-hide-btn').textContent = notesHideAnswers ? 'Show Answers' : 'Hide Answers';
+      notesIndividualShown.clear();
+      document.getElementById('btn-notes-toggle').textContent = notesHideAnswers ? 'Show Answers' : 'Hide Answers';
+      renderNotes();
+    }
+
+    function toggleSingleNote(id) {
+      if (!notesHideAnswers) return;
+      if (notesIndividualShown.has(id)) notesIndividualShown.delete(id);
+      else notesIndividualShown.add(id);
       renderNotes();
     }
 
     function renderNotes() {
-      const q = (document.getElementById('notes-search').value || '').toLowerCase();
-      const cat = document.getElementById('notes-category').value;
-      const items = GK_DATA.filter(i => {
-        if (cat !== 'all' && i.cat !== cat) return false;
-        if (q && !i.q.toLowerCase().includes(q) && !i.a.toLowerCase().includes(q)) return false;
+      const cat = selectedCat.notes;
+      const query = (document.getElementById('notes-search').value || '').toLowerCase().trim();
+      const filtered = GK_DATA.filter(item => {
+        if (cat !== 'all' && item.cat !== cat) return false;
+        if (query && !item.q.toLowerCase().includes(query) && !item.a.toLowerCase().includes(query)) return false;
         return true;
       });
+
       const list = document.getElementById('notes-list');
-      list.innerHTML = items.map((i, idx) => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="text-sm font-medium text-slate-800 dark:text-slate-100"><span class="text-slate-400 font-bold mr-1.5">${idx + 1}.</span>${i.q}</div>
-          <div class="shrink-0 text-sm font-bold px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 ${notesHideAnswers ? 'blur-sm select-none hover:blur-none transition cursor-pointer' : ''}">${i.a}</div>
-        </div>
-      `).join('');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="text-center py-10 text-sm text-slate-500">No matching questions found.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const showAns = !notesHideAnswers || notesIndividualShown.has(item.id);
+        return `
+          <div onclick="toggleSingleNote(${item.id})" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm shadow-slate-900/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${notesHideAnswers ? 'cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700' : ''}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/50 px-2 py-0.5 rounded-lg shrink-0 mt-0.5">${item.id}</span>
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug break-words">${item.q}</p>
+            </div>
+            <div class="pl-8 sm:pl-0 shrink-0">
+              ${showAns
+                ? `<span class="inline-block px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-extrabold">${item.a}</span>`
+                : `<span class="inline-block px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-slate-500 text-xs font-bold">Tap to reveal</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    // ==================== 8. INIT ====================
+    // ==================== 12. INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
+      // Theme defaults to dark (night) unless user explicitly saved 'light'
       try {
-        if (localStorage.getItem('gk_theme') === 'light') {
+        const savedTheme = localStorage.getItem('gk_hub_theme');
+        if (savedTheme === 'light') {
           document.documentElement.classList.remove('dark');
-          document.getElementById('themeToggle').textContent = '🌙';
         } else {
           document.documentElement.classList.add('dark');
-          document.getElementById('themeToggle').textContent = '☀️';
         }
-      } catch (e) {}
-      populateSelects();
-      updateDashboardStats();
-      attachFlashcardSwipe();
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('btn-theme').innerHTML = isDark ? SVG.sun : SVG.moon;
+      document.getElementById('btn-sound').innerHTML = SVG.soundOn;
+
+      renderAllDropdowns();
+      setupFlashcardGestures();
+
+      // Sync mobile match slider scroll with pills
+      const slider = document.getElementById('match-slider');
+      if (slider) {
+        slider.addEventListener('scroll', () => {
+          if (window.innerWidth < 768 && slider.clientWidth > 0) {
+            const idx = Math.round(slider.scrollLeft / slider.clientWidth);
+            updateMatchPills(idx);
+          }
+        }, { passive: true });
+      }
+
       switchTab('home');
     });
-
-    function attachFlashcardSwipe() {
-      const card = document.getElementById('flashcard-inner');
-      if (!card) return;
-      let startX = 0;
-      let deltaX = 0;
-      let swiping = false;
-
-      const onStart = (x) => { startX = x; deltaX = 0; swiping = true; };
-      const onMove = (x) => {
-        if (!swiping) return;
-        deltaX = x - startX;
-      };
-      const onEnd = () => {
-        if (!swiping) return;
-        swiping = false;
-        if (Math.abs(deltaX) > 50) {
-          if (deltaX < 0) nextFlashcard();
-          else prevFlashcard();
-        }
-        deltaX = 0;
-      };
-
-      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
-      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
-      card.addEventListener('touchend', onEnd);
-      card.addEventListener('mousedown', e => onStart(e.clientX));
-      window.addEventListener('mousemove', e => onMove(e.clientX));
-      window.addEventListener('mouseup', onEnd);
-    }
   </script>
 </body>
 </html>
